@@ -1,14 +1,17 @@
-import Logo from "./Logo";
+import { NavLink } from "react-router-dom";
 import ModeToggler from "./ModeToggler";
-import Settings from "./Settings";
 
 function Sidebar() {
   return (
-    <div className="border-r row-span-2 flex flex-col items-center justify-between py-10">
+    <div className="border-r flex flex-col row-span-full items-center justify-between py-10">
       <div>
-        <Logo />
-        
-        <Settings />
+        <NavLink to="/">
+          <div>Logo</div>
+        </NavLink>
+
+        <NavLink to="/settings">
+          <div>Settings</div>
+        </NavLink>
       </div>
       <div>
         <ModeToggler />
