@@ -2,7 +2,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { signOutUser } from "./slices/authSlice";
 import { useNavigate } from "react-router-dom";
 
-function Header() {
+function Header({ mainContentRef }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -11,18 +11,32 @@ function Header() {
     navigate("/login", { replace: true });
   };
 
+  const scrollToTop = () => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    }
+  };
+
   const { user } = useSelector((state) => state.auth);
 
   const signedInUser = user.email?.split("@")[0];
 
   return (
     <div>
-      <div className="p-6 border-b flex justify-between items-center">
+      <div className="p-4 px-20 border-b flex justify-between items-center">
         {/* change this depending on which tab user is in */}
-        <h1>Shared Journal</h1>
+        <h1 onClick={scrollToTop} className="cursor-pointer text-xl font-semibold">
+          Shared Journal
+        </h1>
         <div className="flex gap-4 items-center">
           <p>Hi, {signedInUser.slice(0, 1).toUpperCase() + signedInUser.slice(1)}</p>
-          <button className="border px-2 py-1 rounded-full" onClick={handleSignOut}>
+          <button
+            className="border-border-color cursor-pointer hover:scale-105 transition duration-200 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center border hover:bg-[#86c5ff]"
+            onClick={handleSignOut}
+          >
             Sign out
           </button>
         </div>

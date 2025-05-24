@@ -1,33 +1,47 @@
-function JournalEntryCard({entry}) {
-    const createdAtDate = new Date(entry.created_at);
+function JournalEntryCard({ entry, onClick, isSelected }) {
+  const createdAtDate = new Date(entry.created_at);
+  const formattedDate = createdAtDate.toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
 
-    const formattedDate = createdAtDate.toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
-    const authorDisplayName = entry.user_email
-      ? entry.user_email.split("@")[0]
-      : "Anonymous";
+  const authorDisplayName = entry.user_email.split("@")[0];
 
-    return (
-      <div className="mt-4 border p-4 rounded-md">
-        <p className={`text-base  ${authorDisplayName === 'wayne' ? 'text-blue-500' : 'text-red-500' }`}>
-          {authorDisplayName.slice(0, 1).toUpperCase() + authorDisplayName.slice(1)} <span className="text-xs text-gray-300">{formattedDate}</span>
-        </p>
-        <p className="font-bold text-2xl mb-2">{entry.title}</p>
-        <div className="p-4 border rounded-md h-63 indie-flower text-xl">
-          {entry.content}
-        </div>
-        <div className="flex justify-between">
-          <p>COMMENTS</p>
-          <p>Likes</p>
-        </div>
+  return (
+    <div
+      className={`
+        mt-4 p-4 rounded-xl  relative cursor-pointer transition-all duration-200 ease-in-out hover:-translate-y-1 border hover:shadow-xl hover:bg-accent-blue-hover bg-bg-tertiary border-border${
+          isSelected ? " bg-bg-tertiary" : ""
+        }
+      `}
+      onClick={onClick}
+    >
+      <p
+        className={`text-base ${
+          authorDisplayName === "wayne" ? "text-blue-500" : "text-red-500"
+        }`}
+      >
+        {authorDisplayName.slice(0, 1).toUpperCase() + authorDisplayName.slice(1)}{" "}
+        <span className="text-xs text-text-muted">{formattedDate}</span>
+      </p>
+      <p className="font-bold text-2xl mb-2">{entry.title}</p>
+      <div
+        className={`relative p-4 border border-border rounded-md break-words indie-flower text-xl h-64 overflow-hidden`}
+      >
+        {entry.content}
+        <div className="absolute bottom-0 left-0 right-0 h-4bg-gradient-to-t from-stone-700 to-transparent pointer-events-none"></div>
       </div>
-    );
+
+      <div className="flex justify-between mt-4">
+        <p>COMMENTS</p>
+        <p>Likes</p>
+      </div>
+    </div>
+  );
 }
 
-export default JournalEntryCard
+export default JournalEntryCard;

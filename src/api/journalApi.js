@@ -1,27 +1,36 @@
 import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import { supabase } from "./supabase";
+import { addListener } from "@reduxjs/toolkit";
 
 export const journalApi = createApi({
   reducerPath: "journalPath",
   baseQuery: fakeBaseQuery(),
-  tagTypes: ["Entries"],
+  tagTypes: ["Entries", "Reactions", "Comments"],
   endpoints: (builder) => ({
     getJournalEntries: builder.query({
-      queryFn: async () => {
-        const { data, error } = await supabase
-          .from("journal_entries")
-          .select("*")
-          .order("created_at", { ascending: false });
+      queryFn: async (searchQuery = "") => {
+        let query = supabase.from("journal_entries").select("*");
+
+        if (searchQuery) {
+          query = query.ilike("title", `%${searchQuery}%`);
+        }
+
+        const { data, error } = await query.order("created_at", { ascending: false });
+
         if (error) return { error };
         return { data };
       },
-      providesTags: (result) =>
+      providesTags: (result, error, searchQuery) =>
         result
           ? [
               ...result.map(({ id }) => ({ type: "Entries", id })),
               { type: "Entries", id: "LIST" },
+              { type: "Entries", id: `LIST-${searchQuery}` },
             ]
-          : [{ type: "Entries", id: "LIST" }],
+          : [
+              { type: "Entries", id: "LIST" },
+              { type: "Entries", id: `LIST-${searchQuery}` },
+            ],
     }),
     addJournalEntry: builder.mutation({
       queryFn: async ({ content, title, userId, userEmail }) => {
@@ -47,6 +56,80 @@ export const journalApi = createApi({
         return { data };
       },
       invalidatesTags: (result, error, { entryId }) => [{ type: "Entries", id: entryId }],
+    }),
+    getReactionsForEntry: builder.query({
+      queryFn: async (entryId) => {
+        const { data, error } = await supabase
+          .from("reactions")
+          .select("*")
+          .eq("entry_id", entryId);
+        if (error) return { error };
+        return { data };
+      },
+      providedTags: (result, error, entryId) => [{ type: "Reactions", id: entryId }],
+    }),
+    addReaction: builder.mutation({
+      queryFn: async ({ entryId, userId, userEmail, type }) => {
+        const { data, error } = await supabase
+          .from("reactions")
+          .insert([{ entry_id: entryId, user_id: userId, user_email: userEmail, type }])
+          .select()
+          .single();
+        if (error) return { error };
+        return { data };
+      },
+      invalidatesTags: (result, error, { entryId }) => [
+        { type: "Reactions", id: entryId },
+      ],
+    }),
+    deleteReaction: builder.mutation({
+      queryFn: async (reactionId) => {
+        const { error } = await supabase.from("reactions").delete().eq("id", reactionId);
+        if (error) return { error };
+        return { data: null };
+      },
+      invalidatesTags: (result, error, reactionId) => {
+        return [{ type: "Reactions", id: "LIST" }];
+      },
+    }),
+    getCommentsForEntry: builder.query({
+      queryFn: async (entryId) => {
+        const { data, error } = await supabase
+          .from("comments")
+          .select("*")
+          .eq("entry_id", entryId)
+          .order("created_at", { ascending: true });
+        if (error) return { error };
+        return { data };
+      },
+      providesTags: (result, error, entryId) => [{ type: "Comments", id: entryId }],
+    }),
+    addComment: builder.mutation({
+      queryFn: async ({ entryId, userId, userEmail, content }) => {
+        const { data, error } = await supabase
+          .from("comments")
+          .insert([
+            { entry_id: entryId, user_id: userId, user_email: userEmail, content },
+          ])
+          .selecct()
+          .single();
+        if (error) return { error };
+        return { data };
+      },
+      invalidatesTags: (result, error, { entryId }) => [
+        { type: "Comments", id: entryId },
+      ],
+    }),
+    deleteComment: builder.mutation({
+      queryFn: async (commentId) => {
+        const { error } = await supabase.from("comments").delete().eq("id", commentId);
+        if (error) return { error };
+        return { data: null };
+      },
+      invalidatesTags: (result, error, commentId) => {
+        // You would ideally know the entryId here to invalidate [{ type: "Comments", id: entryId }]
+        return [{ type: "Comments", id: "LIST" }]; // Fallback
+      },
     }),
   }),
 });

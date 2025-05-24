@@ -1,8 +1,37 @@
 @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Indie+Flower&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap');
 @import 'tailwindcss';
 
+@theme {
+
+}
+
+@theme {
+  /* Primary Backgrounds */
+  --color-bg-primary: #F0F8FF; /* AliceBlue */
+  --color-bg-secondary: #ffedf6; /* Pure white */
+  --color-bg-tertiary: #E6F3FF; /* Lighter pale blue */
+  --color-bg-dark: #c9e5ff;
+
+  /* Text & Neutrals */
+  --color-text-dark: #333333; /* Soft dark grey */
+  --color-text-muted: #666666; /* Medium grey */
+  --color-text-subtle: #A0A0A0; /* Light grey */
+  --color-border: #60caff; /* Very light blue */
+
+  /* Accents & System */
+  --color-accent-blue-primary: #ADD8E6; /* Light Blue */
+  --color-accent-blue-hover: #abd6fc; /* Sky Blue */
+  --color-accent-pink-primary: #FFB6C1; /* Light Pink */
+  --color-accent-pink-hover: #FF8FAB; /* Deeper Pink */
+  --color-system-success: #98FB98; /* Pale Green */
+  --color-system-error: #FF6B6B; /* Soft Red */
+  --color-user-primary: #B0E0E6; /* Powder Blue */
+  --color-user-secondary: #FFDAB9; /* Peach Puff */
+}
+
+
 body {
-    color: white;
+    color: var(--color-text-dark);
     font-family: "Roboto Mono", monospace;
     font-optical-sizing: auto;
     font-weight: 400;
@@ -31,6 +60,30 @@ body {
   font-style: normal;
 }
 
-.roboto-mono {
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background-color: transparent;
 
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #2a2a2a;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #3a3a3a;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent; 
+  border-radius: 4px; 
+}
+
+/* Handle corner where vertical and horizontal scrollbars meet */
+::-webkit-scrollbar-corner {
+  background-color: transparent; /* Or a color that matches your background */
 }

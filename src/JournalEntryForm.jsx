@@ -44,22 +44,44 @@ function JournalEntryForm() {
     }
   }
 
+  const handleTextAreaKeyDown = (e) => {
+    if (!title || !content) return
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e);
+    }
+  };
+
   return (
-    <div className="flex justify-center col-span-3 relative">
-      <form className="border rounded-xl w-full flex flex-col" ref={formRef} >
+    <div className="flex justify-center relative bg-bg-tertiary rounded-xl border-border-color">
+      <form
+        className="border border-border rounded-xl w-full flex flex-col "
+        ref={formRef}
+        onSubmit={handleSubmit}
+      >
         <IoIosCloseCircle
-          className="absolute left-2.5 top-4 h-8 w-8 cursor-pointer"
+          className="absolute left-2.5 top-4 h-8 w-8 cursor-pointer text-text-muted hover:text-white"
           onClick={onFormOpen}
         />
-        <input placeholder="TITLE" className="focus:outline-none text-xl ml-12 mt-3" value={title} onChange={e => setTitle(e.target.value)} />
+        <input
+          placeholder="TITLE"
+          className="focus:outline-none text-xl ml-12 mt-3"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
         <textarea
           placeholder="What happened today?"
-          value={content} onChange={e => setContent(e.target.value)}
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
           className="resize-none focus:outline-none text-sm pb-10 ml-12 h-24"
+          onKeyDown={handleTextAreaKeyDown}
         />
-        <div className="border-t flex justify-between p-3 px-3.5 items-center">
+        <div className="border-t flex justify-between p-3 px-3.5 items-center border-border">
           <p>Emoji</p>
-          <button className="px-3.5 py-1 border rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer" onClick={handleSubmit}>
+          <button
+            className="px-3.5 py-1 border rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary"
+            type="submit"
+          >
             <span>
               <IoChatbubbleSharp />
             </span>
