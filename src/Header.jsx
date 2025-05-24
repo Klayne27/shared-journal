@@ -34,7 +34,7 @@ function Header({ mainContentRef }) {
         <div className="flex gap-4 items-center">
           <p>Hi, {signedInUser.slice(0, 1).toUpperCase() + signedInUser.slice(1)}</p>
           <button
-            className="border-border-color cursor-pointer hover:scale-105 transition duration-200 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center border hover:bg-[#86c5ff]"
+            className="border-border-color cursor-pointer hover:scale-105 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center border hover:bg-[#86c5ff]"
             onClick={handleSignOut}
           >
             Sign out

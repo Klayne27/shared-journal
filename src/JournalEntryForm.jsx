@@ -60,12 +60,12 @@ function JournalEntryForm() {
         onSubmit={handleSubmit}
       >
         <IoIosCloseCircle
-          className="absolute left-2.5 top-4 h-8 w-8 cursor-pointer text-text-muted hover:text-white"
+          className="absolute left-4 top-4 h-8 w-8 cursor-pointer text-text-muted hover:text-white"
           onClick={onFormOpen}
         />
         <input
           placeholder="TITLE"
-          className="focus:outline-none text-xl ml-12 mt-3"
+          className="focus:outline-none text-xl ml-14 mt-3"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -73,13 +73,13 @@ function JournalEntryForm() {
           placeholder="What happened today?"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="resize-none focus:outline-none text-sm pb-10 ml-12 h-24"
+          className="resize-none focus:outline-none text-sm pb-10 ml-14 h-24"
           onKeyDown={handleTextAreaKeyDown}
         />
         <div className="border-t flex justify-between p-3 px-3.5 items-center border-border">
           <p>Emoji</p>
           <button
-            className="px-3.5 py-1 border rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary"
+            className="px-3.5 py-1 hover:scale-105 duration-150 border rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary"
             type="submit"
           >
             <span>

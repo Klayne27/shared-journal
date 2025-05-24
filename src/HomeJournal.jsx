@@ -56,7 +56,7 @@ function HomeJournal() {
                 <HiMagnifyingGlass
                   style={{ transform: "rotate(90deg)" }}
                   size={25}
-                  className="cursor-pointer "
+                  className="cursor-pointer text-text-muted"
                   onClick={handleMagnifyingGlassClick}
                 />
                 <input
@@ -68,7 +68,7 @@ function HomeJournal() {
                 />
               </div>
               <button
-                className="border border-gray-600 bg-accent-pink-primary rounded-full px-3.5 py-1 flex items-center gap-2 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover text-text-dark"
+                className="border border-gray-600 hover:scale-105 duration-150 bg-accent-pink-primary rounded-full px-3.5 py-1 flex items-center gap-2 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover text-text-dark"
                 onClick={onFormOpen}
               >
                 <span>

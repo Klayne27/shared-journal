@@ -138,4 +138,10 @@ export const {
   useAddJournalEntryMutation,
   useGetJournalEntriesQuery,
   useToggleFavoriteEntryMutation,
+  useGetReactionsForEntryQuery,
+  useAddReactionMutation,
+  useDeleteReactionMutation,
+  useGetCommentsForEntryQuery,
+  useAddCommentMutation,
+  useDeleteCommentMutation,
 } = journalApi;

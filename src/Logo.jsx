@@ -1,7 +1,7 @@
 function Logo() {
     return (
         <div>
-            LOGO
+            <img src='/logo.png' className="w-60 h-60" />
         </div>
     )
 }

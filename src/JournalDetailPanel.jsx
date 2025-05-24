@@ -1,6 +1,8 @@
 import { IoIosCloseCircle } from "react-icons/io";
 
 function JournalDetailPanel({ entry, onClose, className }) {
+  
+
   if (!entry) return null;
 
   const createdAtDate = new Date(entry.created_at);
@@ -19,7 +21,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
   return (
     <div
       className={`
-        bg-bg-secondary  p-6 rounded-lg shadow-2xl
+        bg-bg-dark border-border border p-6 rounded-lg shadow-2xl
         transition-transform duration-300 ease-out
         relative
         ${className}
