@@ -4,11 +4,13 @@ import { supabase } from "./supabase";
 export const journalApi = createApi({
   reducerPath: "journalPath",
   baseQuery: fakeBaseQuery(),
-  tagTypes: ["Entries", "Reactions", "Comments"],
+  tagTypes: ["Entries", "Reactions", "Comments", "Bookmarks", "Profiles"],
   endpoints: (builder) => ({
     getJournalEntries: builder.query({
       queryFn: async (searchQuery = "") => {
-        let query = supabase.from("journal_entries").select("*");
+        let query = supabase
+          .from("journal_entries")
+          .select(`id,created_at,title,content,user_id,profiles(username)`);
 
         if (searchQuery) {
           query = query.ilike("title", `%${searchQuery}%`);
@@ -17,7 +19,13 @@ export const journalApi = createApi({
         const { data, error } = await query.order("created_at", { ascending: false });
 
         if (error) return { error };
-        return { data };
+
+        const entriesWithAuthor = data.map((entry) => ({
+          ...entry,
+          author_name: entry.profiles?.username || "Anonymous", // Extract username, default to 'Anonymous' if not found
+        }));
+
+        return { data: entriesWithAuthor };
       },
       providesTags: (result, error, searchQuery) =>
         result
@@ -145,6 +153,77 @@ export const journalApi = createApi({
         return [{ type: "Comments", id: entryId }];
       },
     }),
+    // --- NEW: Mutation to toggle a bookmark (add or remove) ---
+    toggleBookmark: builder.mutation({
+      queryFn: async ({ entryId, userId, isBookmarked }) => {
+        // userId is passed from component for clarity, but RLS ensures it's always auth.uid()
+        if (isBookmarked) {
+          // If it's currently bookmarked, delete the bookmark
+          const { error } = await supabase
+            .from("bookmarks") // Target the 'bookmarks' table
+            .delete()
+            .eq("user_id", userId)
+            .eq("entry_id", entryId); // Delete the specific bookmark
+
+          if (error) return { error };
+        } else {
+          // If not bookmarked, insert a new bookmark
+          const { error } = await supabase
+            .from("bookmarks") // Target the 'bookmarks' table
+            .insert({ user_id: userId, entry_id: entryId }); // Insert the new bookmark
+
+          if (error) return { error };
+        }
+        return { data: null }; // Return a successful response (data can be null)
+      },
+      // Invalidate tags so that both the main entry list and the bookmarks list refetch
+      invalidatesTags: (result, error, { entryId }) => [
+        { type: "Entries", id: entryId }, // Invalidate the specific entry to update its bookmark status
+        "Bookmarks", // Invalidate the general Bookmarks list to refetch for the dashboard
+      ],
+    }),
+
+    // --- NEW: Query to get all bookmarked entries for the current user ---
+    getBookmarkedEntries: builder.query({
+      queryFn: async (userId) => {
+        if (!userId) return { data: [] }; // Return empty array if no user is logged in (or handle as error)
+
+        // Select all columns from 'journal_entries' where the 'id' is in the 'entry_id' list from 'bookmarks'
+        // This is a direct join query in Supabase via .select()
+        const { data, error } = await supabase
+          .from("bookmarks") // Start from the 'bookmarks' table
+          .select(`entry_id(id,created_at,title,content,user_id,profiles(username))`)
+          .eq("user_id", userId); // Filter by the current user's bookmarks
+        if (error) return { error };
+
+        const bookmarkedEntries = data.map((bookmark) => ({
+          ...bookmark.entry_id,
+          author_name: bookmark.entry_id.profiles?.username || "Anonymous", // Extract username
+          isBookmarked: true,
+        }));
+        return { data: bookmarkedEntries };
+      },
+      providesTags: ["Bookmarks"], // This query provides data tagged as 'Bookmarks'
+    }),
+    updateProfileUsername: builder.mutation({
+      queryFn: async ({ userId, username }) => {
+        const { data, error } = await supabase
+          .from("profiles")
+          .update({ username: username })
+          .eq("id", userId)
+          .select()
+          .single();
+
+        if (error) return { error };
+        return { data };
+      },
+      // Invalidate tags so that queries dependent on user profiles refetch
+      invalidatesTags: (result, error, { userId }) => [
+        { type: "Profiles", id: userId }, // Invalidate the specific profile
+        "Entries", // Invalidate all journal entries (to show new author name)
+        "Bookmarks", // Invalidate all bookmarked entries (to show new author name)
+      ],
+    }),
   }),
 });
 
@@ -158,4 +237,7 @@ export const {
   useGetCommentsForEntryQuery,
   useAddCommentMutation,
   useDeleteCommentMutation,
+  useGetBookmarkedEntriesQuery,
+  useToggleBookmarkMutation,
+  useUpdateProfileUsernameMutation,
 } = journalApi;

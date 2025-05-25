@@ -170,13 +170,10 @@ function JournalDetailPanel({ entry, onClose, className }) {
     minute: "2-digit",
     hour12: true,
   });
-  const authorDisplayName = entry.user_email
-    ? entry.user_email.split("@")[0]
-    : "Anonymous";
 
   return (
     <div
-      ref={panelRef} // <--- Attach ref to the main panel div
+      ref={panelRef}
       className={`JournalDetailPanel
         bg-bg-dark border-border border p-6 rounded-xl shadow-2xl
         transition-transform duration-300 ease-out
@@ -203,11 +200,11 @@ function JournalDetailPanel({ entry, onClose, className }) {
           </h2>
           <div
             className={`text-sm mb-4 ${
-              authorDisplayName === "wayne" ? "text-blue-500" : "text-red-500"
+              entry.user_email === "wayne@love.come" ? "text-blue-500" : "text-red-500"
             }`}
           >
             <span className="text-base font-bold">
-              {authorDisplayName.slice(0, 1).toUpperCase() + authorDisplayName.slice(1)}{" "}
+              {entry.author_name}{" "}
             </span>
             <span className="text-text-muted">{formattedDate}</span>
           </div>

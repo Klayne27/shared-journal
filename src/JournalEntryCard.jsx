@@ -4,11 +4,43 @@ import {
   useDeleteReactionMutation,
   useGetCommentsForEntryQuery,
   useGetReactionsForEntryQuery,
+  useToggleBookmarkMutation,
 } from "./api/journalApi";
 import { IoChatbubbleSharp } from "react-icons/io5";
+import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 
 function JournalEntryCard({ entry, onClick, isSelected }) {
   const { user } = useSelector((state) => state.auth);
+  const userId = user?.id;
+
+  // Use the toggleBookmark mutation hook from RTK Query
+  const [toggleBookmark, { isLoading: isTogglingBookmark }] = useToggleBookmarkMutation();
+
+  // Determine if the entry is currently bookmarked by the current user.
+  // This 'isBookmarked' flag needs to be present on the 'entry' object.
+  // We'll ensure this is added to entries in HomeJournal and Bookmarks.jsx later.
+  const isBookmarkedByCurrentUser = entry.isBookmarked || false; // Default to false if not provided
+
+  const handleBookmarkToggle = async (e) => {
+    e.stopPropagation();
+    if (!userId) {
+      alert("Please log in to bookmark entries.");
+      return;
+    }
+    try {
+      // Call the mutation with the necessary data
+      await toggleBookmark({
+        entryId: entry.id, // The ID of the journal entry
+        userId: userId, // The ID of the current user
+        isBookmarked: isBookmarkedByCurrentUser, // Pass current state to determine action (add/remove)
+      }).unwrap(); // .unwrap() allows handling errors directly with try/catch
+      console.log(`Bookmark toggled for entry ${entry.id}`);
+    } catch (error) {
+      console.error("Failed to toggle bookmark:", error);
+      alert("Failed to toggle bookmark. Please try again.");
+    }
+  };
+
   const [addReaction] = useAddReactionMutation();
   const [deleteReaction] = useDeleteReactionMutation();
 
@@ -68,7 +100,6 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
     }
   };
 
-  const authorDisplayName = entry.user_email.split("@")[0];
 
   return (
     <div
@@ -84,13 +115,32 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
     >
       <p
         className={`text-base font-semibold ${
-          authorDisplayName === "wayne" ? "text-blue-500" : "text-red-500"
+          entry.user_id === "44c8b849-aa86-4c04-a50b-110dacc71021"
+            ? "text-blue-500"
+            : "text-red-500"
         }`}
       >
-        {authorDisplayName.slice(0, 1).toUpperCase() + authorDisplayName.slice(1)}{" "}
+        {entry.author_name}{" "}
         <span className="text-xs text-text-muted">{formattedDate}</span>
       </p>
       <p className="font-bold text-2xl mb-2">{entry.title}</p>
+      {userId && (
+        <button
+          onClick={handleBookmarkToggle}
+          disabled={isTogglingBookmark} // Disable button while the toggle is in progress
+          className={`absolute top-2 right-2 p-2 rounded-full text-xl transition duration-200 ${
+            isBookmarkedByCurrentUser
+              ? "text-amber-500 hover:text-amber-400"
+              : "text-gray-500 hover:text-gray-600"
+          } ${isTogglingBookmark ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+          focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200`}
+          aria-label={
+            isBookmarkedByCurrentUser ? "Remove from bookmarks" : "Add to bookmarks"
+          }
+        >
+          {isBookmarkedByCurrentUser ? <FaBookmark /> : <FaRegBookmark />}
+        </button>
+      )}
       <div
         className={`
           relative p-4 border border-border rounded-md break-words
@@ -121,11 +171,11 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
                   handleReactionToggle(emoji);
                 }}
                 className={`
-                      flex items-center gap-1 p-1 px-2 rounded-lg border cursor-pointer
+                      flex items-center gap-1 p-1 px-2 rounded-lg border cursor-pointer transition duration-200
                       ${
                         hasUserReactedWithType(emoji)
-                          ? "bg-panel-blue-toggle text-text-dark border border-panel-blue-border hover:bg-panel-blue-primary"
-                          : "bg-panel-blue-primary text-text-dark border-none hover:bg-panel-blue-hover"
+                          ? "bg-panel-blue-toggle text-black border border-panel-blue-border hover:bg-panel-blue-primary"
+                          : "bg-panel-blue-primary text-black border-none hover:bg-panel-blue-hover"
                       }
                       transition-colors duration-200
                     `}

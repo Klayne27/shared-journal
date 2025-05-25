@@ -26,7 +26,7 @@ function Sidebar() {
   `;
 
   const hoverLinkClasses = `
-    hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff] hover:scale-105
+    hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff] hover:scale-105 hover:shadow-md
   `;
 
   return (
@@ -36,7 +36,7 @@ function Sidebar() {
           <Logo />
         </NavLink>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
           <NavLink
             to="/"
             onClick={handleLogoClick}
