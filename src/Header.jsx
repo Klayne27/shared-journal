@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { signOutUser } from "./slices/authSlice";
 import { useNavigate } from "react-router-dom";
+import { FaSignOutAlt } from "react-icons/fa";
 
 function Header({ mainContentRef }) {
   const dispatch = useDispatch();
@@ -34,10 +35,16 @@ function Header({ mainContentRef }) {
         <div className="flex gap-4 items-center">
           <p>Hi, {signedInUser.slice(0, 1).toUpperCase() + signedInUser.slice(1)}!</p>
           <button
-            className="border-border-color cursor-pointer hover:scale-105 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center border hover:bg-[#86c5ff]"
+            className="gap-2 border-border-color cursor-pointer hover:scale-105 active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center border hover:bg-[#86c5ff]"
             onClick={handleSignOut}
           >
             Sign out
+            <span>
+              {" "}
+              <span className="flex items-center">
+                <FaSignOutAlt />
+              </span>
+            </span>
           </button>
         </div>
       </div>

@@ -15,7 +15,9 @@ import EmojiPicker from "emoji-picker-react";
 function JournalDetailPanel({ entry, onClose, className }) {
   const { user } = useSelector((state) => state.auth);
 
-  const commentInputRef = useRef(null); // Ref for the comment input
+  const commentInputRef = useRef(null);
+  const emojiPickerRef = useRef(null);
+  const panelRef = useRef(null); // <--- NEW: Ref for the JournalDetailPanel itself
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [newCommentContent, setNewCommentContent] = useState("");
 
@@ -108,7 +110,6 @@ function JournalDetailPanel({ entry, onClose, className }) {
   const onEmojiClick = (emojiData) => {
     const emoji = emojiData.emoji;
     if (commentInputRef.current) {
-      // Directly use commentInputRef here
       const input = commentInputRef.current;
       const { selectionStart, selectionEnd } = input;
 
@@ -128,43 +129,33 @@ function JournalDetailPanel({ entry, onClose, className }) {
         );
       }, 0);
     }
-    // setShowEmojiPicker(false); // Uncomment to close picker after selection
+    setShowEmojiPicker(false);
   };
 
-  // Handle click outside the picker AND the main panel
+  // useEffect for closing EmojiPicker on outside click
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      // Check if the click is outside the comment input ref AND outside the emoji picker itself
-      // The `closest` method checks if the clicked element or any of its ancestors match the selector.
-      if (
-        commentInputRef.current &&
-        !commentInputRef.current.contains(event.target) &&
-        !event.target.closest(".EmojiPickerReact")
-      ) {
-        setShowEmojiPicker(false);
-      }
+    if (showEmojiPicker) {
+      const handleDocumentClick = (event) => {
+        if (
+          commentInputRef.current &&
+          !commentInputRef.current.contains(event.target) &&
+          emojiPickerRef.current &&
+          !emojiPickerRef.current.contains(event.target)
+        ) {
+          setShowEmojiPicker(false);
+        }
+      };
+      document.addEventListener("mousedown", handleDocumentClick);
+      return () => {
+        document.removeEventListener("mousedown", handleDocumentClick);
+      };
+    }
+  }, [showEmojiPicker]);
 
-      // If the click is outside the JournalDetailPanel AND outside the EmojiPickerReact
-      // This is for the main panel close, ensure it doesn't clash with picker interaction
-      if (
-        !event.target.closest(".JournalDetailPanel") &&
-        !event.target.closest(".EmojiPickerReact")
-      ) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [onClose]); // Add onClose to dependencies to avoid stale closures
-
-  const handleEmojiButtonClick = (e) => {
-    e.stopPropagation(); // <--- THIS IS THE CRUCIAL LINE
-    setShowEmojiPicker(!showEmojiPicker);
+  const handleEmojiButtonClick = () => {
+    setShowEmojiPicker((prev) => !prev);
     if (commentInputRef.current) {
-      commentInputRef.current.focus(); // Focus the input when the emoji button is clicked
+      commentInputRef.current.focus();
     }
   };
 
@@ -185,7 +176,8 @@ function JournalDetailPanel({ entry, onClose, className }) {
 
   return (
     <div
-      className={`JournalDetailPanel // Add a class for the overall panel for the handleClickOutside
+      ref={panelRef} // <--- Attach ref to the main panel div
+      className={`JournalDetailPanel
         bg-bg-dark border-border border p-6 rounded-xl shadow-2xl
         transition-transform duration-300 ease-out
         relative flex flex-col h-[82.5vh]
@@ -229,7 +221,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
               <p className="text-gray-400">Loading reactions...</p>
             ) : (
               <div className="flex flex-wrap gap-1">
-                {["👍", "❤️", "😂"].map((emoji) => (
+                {["👍", "❤️", "🫂", "😂"].map((emoji) => (
                   <button
                     key={emoji}
                     onClick={() => handleReactionToggle(emoji)}
@@ -313,16 +305,13 @@ function JournalDetailPanel({ entry, onClose, className }) {
               placeholder={user ? "Add a comment..." : "Log in to comment..."}
               value={newCommentContent}
               onChange={(e) => setNewCommentContent(e.target.value)}
-              onFocus={() => {
-                /* No need for setActiveInputRef directly here */
-              }} // Removed activeInputRef logic
               ref={commentInputRef}
-              className="w-full py-3 pl-5 pr-10 rounded-md bg-panel-blue-hover focus:outline-none focus:border-blue-500 text-text-dark placeholder-gray-500"
+              className="w-full py-3 pl-5 pr-10 rounded-md bg-panel-blue-primary focus:outline-none focus:border-blue-500 text-text-dark placeholder-gray-500"
               disabled={!user}
             />
             <button
               type="button"
-              onClick={handleEmojiButtonClick} // Use the new handler here
+              onClick={handleEmojiButtonClick}
               className="absolute inset-y-0 right-2 flex items-center text-2xl cursor-pointer hover:scale-110 transition-transform duration-150 z-20"
               aria-label="Toggle emoji picker"
               disabled={!user}
@@ -330,14 +319,17 @@ function JournalDetailPanel({ entry, onClose, className }) {
               😊
             </button>
             {showEmojiPicker && (
-              <div className="absolute bottom-full right-0 mb-2 z-50">
+              <div
+                className="absolute bottom-full right-0 mb-2 z-50"
+                ref={emojiPickerRef}
+              >
                 <EmojiPicker onEmojiClick={onEmojiClick} />
               </div>
             )}
           </div>
           <button
             type="submit"
-            className={`border-border-color cursor-pointer hover:scale-105 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center hover:bg-[#86c2ff]`}
+            className={`border-border-color cursor-pointer hover:scale-105 active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center hover:bg-[#86c2ff]`}
             disabled={!user || !newCommentContent.trim()}
           >
             <IoChatbubbleSharp />

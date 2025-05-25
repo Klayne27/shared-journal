@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import {  useRef, useState } from "react";
 import { IoIosCloseCircle } from "react-icons/io";
 import { IoChatbubbleSharp } from "react-icons/io5";
 import { useForm } from "./contexts/FormProvider";
@@ -14,24 +14,11 @@ function JournalEntryForm() {
   const formRef = useRef(null);
   const titleInputRef = useRef(null);
   const contentTextAreaRef = useRef(null);
+  const emojiPickerRef = useRef(null); 
 
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [activeInputRef, setActiveInputRef] = useState(null);
 
-  const handleClickOutside = (e) => {
-    if (formRef.current && !formRef.current.contains(e.target)) {
-
-      if (!e.target.closest(".EmojiPickerReact")) {
-        onFormOpen();
-      }
-    }
-  };
-
-  useEffect(() => {
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -46,7 +33,7 @@ function JournalEntryForm() {
       }).unwrap();
       setTitle("");
       setContent("");
-      onFormOpen();
+      onFormOpen(); // Close form after successful submission
     } catch (error) {
       console.error("Failed to add entry", { error });
     }
@@ -89,6 +76,19 @@ function JournalEntryForm() {
     setShowEmojiPicker(false);
   };
 
+  // Handler for emoji button click, focusing the active input
+  const handleEmojiButtonClick = () => {
+    setShowEmojiPicker((prev) => !prev);
+    // Focus the last active input if it exists
+    if (activeInputRef && activeInputRef.current) {
+      activeInputRef.current.focus();
+    }
+    // If no input was active, or if you want a default, focus the title input
+    else if (titleInputRef.current) {
+      titleInputRef.current.focus();
+    }
+  };
+
   return (
     <div className="flex justify-center relative bg-bg-tertiary rounded-xl border-border-color">
       <form
@@ -122,20 +122,22 @@ function JournalEntryForm() {
           <div className="relative">
             <button
               type="button"
-              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              onClick={handleEmojiButtonClick} // Use the new handler
               className="text-2xl cursor-pointer hover:scale-110 transition-transform duration-150"
               aria-label="Toggle emoji picker"
             >
               😊
             </button>
             {showEmojiPicker && (
-              <span className="absolute z-50">
+              <span className="absolute z-50" ref={emojiPickerRef}>
+                {" "}
+                {/* Attach ref here */}
                 <EmojiPicker onEmojiClick={onEmojiClick} />
               </span>
             )}
           </div>
           <button
-            className="px-3.5 py-1 hover:scale-105 duration-150 border rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary"
+            className="px-3.5 py-1 hover:scale-105 duration-150 active:scale-95 border rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary"
             type="submit"
           >
             <span>
