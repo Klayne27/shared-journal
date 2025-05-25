@@ -186,7 +186,6 @@ function JournalDetailPanel({ entry, onClose, className }) {
     >
       <div className="border-b border-border pb-3 mb-1">
         <p className="pl-5 font-bold truncate">{entry.title}</p>
-
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-3xl cursor-pointer z-10 text-text-muted hover:text-text-dark hover:scale-105 duration-300"
