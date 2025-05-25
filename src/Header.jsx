@@ -19,12 +19,12 @@ function Header() {
 
   return (
     <div>
-      <div className="p-4 px-20 flex justify-between items-center border-b border-border-pink">
-        {/* change this depending on which tab user is in */}
-        <h1 className="cursor-pointer text-xl font-semibold">
-          Shared Journal
+      <div className="p-2 px-20 flex justify-between items-center border-b border-border-pink">
+        <h1 className="cursor-pointer text-xl font-semibold">Shared Journal</h1>
+        <h1 className="text-6xl font-extrabold flex items-center mb-1 ">
+          Our Safe Space
         </h1>
-        <div className="flex gap-4 items-center">
+        <div className="flex gap-4 items-center mr-2.5">
           <p>Hi, {signedInUser.slice(0, 1).toUpperCase() + signedInUser.slice(1)}!</p>
           <button
             className="gap-2 border-border-color cursor-pointer hover:scale-105 active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center border hover:bg-[#86c5ff]"

@@ -37,10 +37,7 @@ function HomeJournal() {
 
   return (
     <>
-      <h1 className="text-6xl font-extrabold flex justify-center items-center py-3 mb-1  shadow-xl ">
-        Our Safe Space
-      </h1>
-      <div className={`${selectedEntry ? "px-5" : "px-20"} ${mainLayoutClasses}`}>
+      <div className={`${selectedEntry ? "px-5" : "px-20"} ${mainLayoutClasses} mt-7`}>
         <div
           className={
             selectedEntry
