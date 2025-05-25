@@ -26,13 +26,13 @@ function Header({ mainContentRef }) {
 
   return (
     <div>
-      <div className="p-4 px-20 border-b flex justify-between items-center">
+      <div className="p-4 px-20 flex justify-between items-center border-b border-border-pink">
         {/* change this depending on which tab user is in */}
         <h1 onClick={scrollToTop} className="cursor-pointer text-xl font-semibold">
           Shared Journal
         </h1>
         <div className="flex gap-4 items-center">
-          <p>Hi, {signedInUser.slice(0, 1).toUpperCase() + signedInUser.slice(1)}</p>
+          <p>Hi, {signedInUser.slice(0, 1).toUpperCase() + signedInUser.slice(1)}!</p>
           <button
             className="border-border-color cursor-pointer hover:scale-105 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center border hover:bg-[#86c5ff]"
             onClick={handleSignOut}

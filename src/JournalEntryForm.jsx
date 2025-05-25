@@ -1,20 +1,29 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IoIosCloseCircle } from "react-icons/io";
 import { IoChatbubbleSharp } from "react-icons/io5";
 import { useForm } from "./contexts/FormProvider";
 import { useAddJournalEntryMutation } from "./api/journalApi";
-import {  useSelector } from "react-redux";
+import { useSelector } from "react-redux";
+import EmojiPicker from "emoji-picker-react";
 
 function JournalEntryForm() {
   const { content, setContent, title, setTitle, onFormOpen } = useForm();
-  const [addJournalEntry] = useAddJournalEntryMutation()
-  const {user} = useSelector(state => state.auth)
+  const [addJournalEntry] = useAddJournalEntryMutation();
+  const { user } = useSelector((state) => state.auth);
 
   const formRef = useRef(null);
+  const titleInputRef = useRef(null);
+  const contentTextAreaRef = useRef(null);
+
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [activeInputRef, setActiveInputRef] = useState(null);
 
   const handleClickOutside = (e) => {
     if (formRef.current && !formRef.current.contains(e.target)) {
-      onFormOpen();
+
+      if (!e.target.closest(".EmojiPickerReact")) {
+        onFormOpen();
+      }
     }
   };
 
@@ -25,8 +34,8 @@ function JournalEntryForm() {
   }, []);
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    if(!content.trim() || !user) return
+    e.preventDefault();
+    if (!content.trim() || !title) return;
 
     try {
       await addJournalEntry({
@@ -35,49 +44,96 @@ function JournalEntryForm() {
         userId: user.id,
         userEmail: user.email,
       }).unwrap();
-      setTitle('')
-      setContent('')
-      onFormOpen()
-
+      setTitle("");
+      setContent("");
+      onFormOpen();
     } catch (error) {
-      console.error("Failed to add entry", {error})
+      console.error("Failed to add entry", { error });
     }
-  }
+  };
 
   const handleTextAreaKeyDown = (e) => {
-    if (!title || !content) return
+    if (!title || !content) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e);
     }
   };
 
+  const onEmojiClick = (emojiData) => {
+    const emoji = emojiData.emoji;
+    if (activeInputRef && activeInputRef.current) {
+      const input = activeInputRef.current;
+      const { selectionStart, selectionEnd } = input;
+
+      const currentValue = input.value;
+      const newValue =
+        currentValue.substring(0, selectionStart) +
+        emoji +
+        currentValue.substring(selectionEnd);
+
+      if (input === titleInputRef.current) {
+        setTitle(newValue);
+      } else if (input === contentTextAreaRef.current) {
+        setContent(newValue);
+      }
+
+      setTimeout(() => {
+        input.focus();
+        input.setSelectionRange(
+          selectionStart + emoji.length,
+          selectionStart + emoji.length
+        );
+      }, 0);
+    }
+    setShowEmojiPicker(false);
+  };
+
   return (
     <div className="flex justify-center relative bg-bg-tertiary rounded-xl border-border-color">
       <form
-        className="border border-border rounded-xl w-full flex flex-col "
+        className="border border-border rounded-xl w-full flex flex-col relative overflow-visible"
         ref={formRef}
         onSubmit={handleSubmit}
       >
         <IoIosCloseCircle
-          className="absolute left-4 top-4 h-8 w-8 cursor-pointer text-text-muted hover:text-white"
+          className="absolute left-4 top-4 h-8 w-8 cursor-pointer text-text-muted hover:text-text-dark hover:scale-105 duration-300"
           onClick={onFormOpen}
         />
         <input
           placeholder="TITLE"
-          className="focus:outline-none text-xl ml-14 mt-3"
+          className="focus:outline-none text-2xl ml-14 mt-3 font-bold"
+          maxLength={27}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          onFocus={() => setActiveInputRef(titleInputRef)}
+          ref={titleInputRef}
         />
         <textarea
           placeholder="What happened today?"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="resize-none focus:outline-none text-sm pb-10 ml-14 h-24"
+          className="resize-none focus:outline-none text-lg pb-10 ml-14 h-24 indie-flower"
           onKeyDown={handleTextAreaKeyDown}
+          onFocus={() => setActiveInputRef(contentTextAreaRef)}
+          ref={contentTextAreaRef}
         />
-        <div className="border-t flex justify-between p-3 px-3.5 items-center border-border">
-          <p>Emoji</p>
+        <div className="border-t flex justify-between p-3 px-3.5 items-center border-border relative z-10">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              className="text-2xl cursor-pointer hover:scale-110 transition-transform duration-150"
+              aria-label="Toggle emoji picker"
+            >
+              😊
+            </button>
+            {showEmojiPicker && (
+              <span className="absolute z-50">
+                <EmojiPicker onEmojiClick={onEmojiClick} />
+              </span>
+            )}
+          </div>
           <button
             className="px-3.5 py-1 hover:scale-105 duration-150 border rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary"
             type="submit"

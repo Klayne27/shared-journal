@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { getSession, setUser } from "./slices/authSlice";
 import { supabase } from "./api/supabase";
 import FormProvider from "./contexts/FormProvider";
+import Bookmarks from "./Bookmarks";
 
 function App() {
   const dispatch = useDispatch();
@@ -48,6 +49,7 @@ function App() {
         >
           <Route path="/" element={<HomeJournal />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/bookmarks" element={<Bookmarks />} />
         </Route>
         <Route
           path="/login"

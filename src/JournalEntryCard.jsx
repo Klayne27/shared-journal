@@ -14,9 +14,12 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
   return (
     <div
       className={`
-        mt-4 p-4 rounded-xl  relative cursor-pointer transition-all duration-200 ease-in-out hover:-translate-y-1 border hover:shadow-xl hover:bg-accent-blue-hover bg-bg-tertiary border-border${
-          isSelected ? " bg-bg-tertiary" : ""
-        }
+        mt-4 p-4 rounded-xl relative cursor-pointer
+        transition-all duration-200 ease-in-out
+        hover:-translate-y-1 border hover:shadow-xl
+        hover:bg-accent-blue-hover
+         border-border 
+        ${isSelected ? " bg-accent-blue-hover" : "bg-bg-tertiary"}
       `}
       onClick={onClick}
     >
@@ -30,10 +33,14 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
       </p>
       <p className="font-bold text-2xl mb-2">{entry.title}</p>
       <div
-        className={`relative p-4 border border-border rounded-md break-words indie-flower text-xl h-64 overflow-hidden`}
+        className={`
+          relative p-4 border border-border rounded-md break-words
+          indie-flower text-xl h-64 overflow-hidden
+          bg-bg-inner-card
+        `}
       >
         {entry.content}
-        <div className="absolute bottom-0 left-0 right-0 h-4bg-gradient-to-t from-stone-700 to-transparent pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-bg-inner-card to-transparent pointer-events-none"></div>
       </div>
 
       <div className="flex justify-between mt-4">

@@ -1,6 +1,5 @@
 import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import { supabase } from "./supabase";
-import { addListener } from "@reduxjs/toolkit";
 
 export const journalApi = createApi({
   reducerPath: "journalPath",
@@ -66,7 +65,22 @@ export const journalApi = createApi({
         if (error) return { error };
         return { data };
       },
-      providedTags: (result, error, entryId) => [{ type: "Reactions", id: entryId }],
+      providesTags: (result, error, entryId) => {
+        // Tag the list of reactions for this entry_id
+        const tags = [{ type: "Reactions", id: entryId }]; //
+
+        // If there are results, also tag each individual reaction by its own ID
+        if (result && result.length > 0) {
+          return [
+            ...tags, // Keep the entryId tag
+            { type: "Reactions", id: "LIST" }, // A general list tag for reactions
+            ...result.map(({ id }) => ({ type: "Reactions", id })), // Tag each reaction by its unique ID
+          ];
+        } else {
+          // If no results, still provide the entryId tag and a general LIST tag
+          return [...tags, { type: "Reactions", id: "LIST" }];
+        }
+      },
     }),
     addReaction: builder.mutation({
       queryFn: async ({ entryId, userId, userEmail, type }) => {
@@ -83,13 +97,13 @@ export const journalApi = createApi({
       ],
     }),
     deleteReaction: builder.mutation({
-      queryFn: async (reactionId) => {
+      queryFn: async ({ reactionId }) => {
         const { error } = await supabase.from("reactions").delete().eq("id", reactionId);
         if (error) return { error };
         return { data: null };
       },
-      invalidatesTags: (result, error, reactionId) => {
-        return [{ type: "Reactions", id: "LIST" }];
+      invalidatesTags: (result, error, { entryId }) => {
+        return [{ type: "Reactions", id: entryId }];
       },
     }),
     getCommentsForEntry: builder.query({
@@ -111,7 +125,7 @@ export const journalApi = createApi({
           .insert([
             { entry_id: entryId, user_id: userId, user_email: userEmail, content },
           ])
-          .selecct()
+          .select()
           .single();
         if (error) return { error };
         return { data };
@@ -121,14 +135,14 @@ export const journalApi = createApi({
       ],
     }),
     deleteComment: builder.mutation({
-      queryFn: async (commentId) => {
+      queryFn: async ({ commentId }) => {
+        // <--- Expects an object with commentId and entryId
         const { error } = await supabase.from("comments").delete().eq("id", commentId);
         if (error) return { error };
         return { data: null };
       },
-      invalidatesTags: (result, error, commentId) => {
-        // You would ideally know the entryId here to invalidate [{ type: "Comments", id: entryId }]
-        return [{ type: "Comments", id: "LIST" }]; // Fallback
+      invalidatesTags: (result, error, { entryId }) => {
+        return [{ type: "Comments", id: entryId }];
       },
     }),
   }),

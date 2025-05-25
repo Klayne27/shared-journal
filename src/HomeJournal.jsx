@@ -37,21 +37,21 @@ function HomeJournal() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold flex justify-center items-center py-3 mb-1  shadow-xl">
-        Our Journal
+      <h1 className="text-6xl font-extrabold flex justify-center items-center py-3 mb-1  shadow-xl ">
+        Our Safe Space
       </h1>
       <div className={`${selectedEntry ? "px-5" : "px-20"} ${mainLayoutClasses}`}>
         <div
           className={
             selectedEntry
-              ? "overflow-y-auto overflow-x-hidden max-h-[calc(100vh-150px)] pr-4"
+              ? "overflow-y-auto overflow-x-hidden max-h-[calc(100vh-160px)] pr-4"
               : ""
           }
         >
           {isFormOpen ? (
             <JournalEntryForm />
           ) : (
-            <div className="col-span-full border border-border items-center justify-between rounded-xl flex p-3 px-5 bg-bg-tertiary  mb-4">
+            <div className="col-span-full border border-border items-center justify-between rounded-xl flex p-3 px-5 bg-bg-tertiary mb-4">
               <div className="flex gap-3 items-center flex-grow">
                 <HiMagnifyingGlass
                   style={{ transform: "rotate(90deg)" }}
