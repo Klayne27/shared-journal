@@ -200,12 +200,12 @@ function JournalDetailPanel({ entry, onClose, className }) {
           </h2>
           <div
             className={`text-sm mb-4 ${
-              entry.user_email === "wayne@love.come" ? "text-blue-500" : "text-red-500"
+              entry.user_id === "44c8b849-aa86-4c04-a50b-110dacc71021"
+                ? "text-blue-500"
+                : "text-red-500"
             }`}
           >
-            <span className="text-base font-bold">
-              {entry.author_name}{" "}
-            </span>
+            <span className="text-base font-bold">{entry.author_name} </span>
             <span className="text-text-muted">{formattedDate}</span>
           </div>
 
@@ -259,7 +259,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
                 <div className="flex justify-between items-start mb-1">
                   <p
                     className={`font-semibold text-base ${
-                      comment.user_email.split("@")[0] === "wayne"
+                      comment.user_id === "44c8b849-aa86-4c04-a50b-110dacc71021"
                         ? "text-blue-500"
                         : "text-red-500"
                     }`}

@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react"; // Import useEffect
 import { useSelector, useDispatch } from "react-redux";
 import { supabase } from "./api/supabase";
 import { setUser } from "./slices/authSlice";
 import { useUpdateProfileUsernameMutation } from "./api/journalApi";
+import toast from "react-hot-toast"; // Import react-hot-toast
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 function Settings() {
   const { user } = useSelector((state) => state.auth);
@@ -11,31 +13,29 @@ function Settings() {
   const [updateUsernameMutation, { isLoading: isUpdatingUsername }] =
     useUpdateProfileUsernameMutation();
 
-  const [username, setUsername] = useState(user?.profile?.username || "");
+  const [username, setUsername] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
-  const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState("");
-  const [loading, setLoading] = useState(false); // For password change
+  // No longer need message, messageType, or displayMessage
+  // const [message, setMessage] = useState("");
+  // const [messageType, setMessageType] = useState("");
+  const [loading, setLoading] = useState(false); // Still for password change
 
-  const displayMessage = (msg, type) => {
-    setMessage(msg);
-    setMessageType(type);
-    setTimeout(() => {
-      setMessage("");
-      setMessageType("");
-    }, 5000);
-  };
+  // Initialize username from user profile when component mounts or user changes
+  useEffect(() => {
+    if (user && user.profile?.username) {
+      setUsername(user.profile.username);
+    }
+  }, [user]);
 
   const handleUpdateUsername = async (e) => {
     e.preventDefault();
-    setMessage("");
-    setMessageType("");
+    // Remove setMessage and setMessageType
 
     if (!username) {
-      displayMessage("Username cannot be empty.", "error");
+      toast.error("Username cannot be empty."); // Use toast.error
       return;
     }
 
@@ -54,29 +54,25 @@ function Settings() {
       };
       dispatch(setUser(updatedUser));
 
-      displayMessage("Username updated successfully!", "success");
+      toast.success("Username updated successfully!"); // Use toast.success
     } catch (error) {
       console.error("Error updating username:", error);
-      displayMessage(
-        `Failed to update username: ${error.message || "Unknown error"}`,
-        "error"
-      );
+      toast.error(`Failed to update username: ${error.message || "Unknown error"}`); // Use toast.error
     }
   };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage("");
-    setMessageType("");
+    // Remove setMessage and setMessageType
 
     if (newPassword.length < 6) {
-      displayMessage("New password must be at least 6 characters long.", "error");
+      toast.error("New password must be at least 6 characters long."); // Use toast.error
       setLoading(false);
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      displayMessage("New passwords do not match.", "error");
+      toast.error("New passwords do not match."); // Use toast.error
       setLoading(false);
       return;
     }
@@ -86,43 +82,42 @@ function Settings() {
 
       if (error) throw error;
 
-      displayMessage("Password updated successfully!", "success");
+      toast.success("Password updated successfully!"); // Use toast.success
       setNewPassword("");
       setConfirmNewPassword("");
       setCurrentPassword("");
     } catch (error) {
       console.error("Error changing password:", error);
-      displayMessage(
-        `Failed to change password: ${error.message || "Unknown error"}`,
-        "error"
-      );
+      toast.error(`Failed to change password: ${error.message || "Unknown error"}`); // Use toast.error
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className=" p-8 w-[70vh] mx-auto bg-pink-100 rounded-xl shadow-md mt-3">
-      {/* <h1 className="absolute text-5xl font-extrabold left-100">Settings</h1> */}
-      {message && (
-        <div
-          className={`p-4 rounded-xl mb-6 text-lg font-medium text-center
-          ${
-            messageType === "success"
-              ? "bg-green-200 text-green-800 border border-green-300"
-              : "bg-red-200 text-red-800 border border-red-300"
-          }`}
-        >
-          {message}
+  const [showPassword, setShowPassword] = useState(false);
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
+  if (!user) {
+    return (
+      <div className="settings-page p-8 flex items-center justify-center min-h-screen-minus-header">
+        <div className="bg-white p-8 rounded-lg shadow-xl text-center">
+          <p className="text-gray-600 text-lg">Please log in to access your settings.</p>
         </div>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className=" p-8 w-[70vh] mx-auto bg-pink-100 rounded-xl shadow-md mt-6">
       <section className="mb-10 p-6 bg-white rounded-lg shadow-inner">
-        <h3 className="text-2xl font-semibold mb-5 text-text-dark">Update Profile</h3>
+        <h3 className="text-2xl font-semibold mb-5 text-gray-700">Change Username</h3>
         <form onSubmit={handleUpdateUsername} className="space-y-5">
           <div>
             <label
               htmlFor="username"
-              className="block text-base font-medium text-text-dark mb-2"
+              className="block text-base font-medium text-gray-700 mb-2"
             >
               Username
             </label>
@@ -131,7 +126,8 @@ function Settings() {
               id="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition duration-150 ease-in-out text-lg"
+              placeholder="Who will you be today?"
+              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition duration-150 ease-in-out text-lg"
               required
               disabled={isUpdatingUsername}
             />
@@ -150,37 +146,45 @@ function Settings() {
         </form>
       </section>
       <section className="p-6 bg-white rounded-lg shadow-inner">
-        <h3 className="text-2xl font-semibold mb-5 text-text-dark">Change Password</h3>
-        <form onSubmit={handleChangePassword} className="space-y-5">
+        <h3 className="text-2xl font-semibold mb-5 text-gray-700">Change Password</h3>
+        <form onSubmit={handleChangePassword} className="space-y-5 relative">
+          <button
+            type="button"
+            onClick={togglePasswordVisibility}
+            className="absolute -right-2 pr-3 cursor-pointer"
+          >
+            {showPassword ? <FaEye size={20} /> : <FaEyeSlash size={21} />}
+          </button>
           <div>
             <label
               htmlFor="current-password"
-              className="block text-base font-medium text-text-dark mb-2"
+              className="block text-base font-medium text-gray-700 mb-2"
             >
               Current Password
             </label>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               id="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300 transition duration-150 ease-in-out text-lg"
+              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-red-400 transition duration-150 ease-in-out text-lg"
               disabled={loading}
             />
           </div>
+
           <div>
             <label
               htmlFor="new-password"
-              className="block text-base font-medium text-text-dark mb-2"
+              className="block text-base font-medium text-gray-700 mb-2"
             >
               New Password
             </label>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               id="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300 transition duration-150 ease-in-out text-lg"
+              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-red-400 transition duration-150 ease-in-out text-lg"
               required
               disabled={loading}
             />
@@ -188,16 +192,16 @@ function Settings() {
           <div>
             <label
               htmlFor="confirm-new-password"
-              className="block text-base font-medium text-text-dark mb-2"
+              className="block text-base font-medium text-gray-700 mb-2"
             >
               Confirm New Password
             </label>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               id="confirm-new-password"
               value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300 transition duration-150 ease-in-out text-lg"
+              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-red-400 transition duration-150 ease-in-out text-lg"
               required
               disabled={loading}
             />

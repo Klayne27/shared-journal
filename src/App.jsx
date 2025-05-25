@@ -10,6 +10,7 @@ import { getSession, setUser } from "./slices/authSlice";
 import { supabase } from "./api/supabase";
 import FormProvider from "./contexts/FormProvider";
 import Bookmarks from "./Bookmarks";
+import { Toaster } from "react-hot-toast";
 
 function App() {
   const dispatch = useDispatch();
@@ -39,6 +40,7 @@ function App() {
 
   return (
     <FormProvider>
+      <Toaster />
       <Routes>
         <Route
           element={
