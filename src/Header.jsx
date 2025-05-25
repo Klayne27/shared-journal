@@ -3,7 +3,7 @@ import { signOutUser } from "./slices/authSlice";
 import { useNavigate } from "react-router-dom";
 import { FaSignOutAlt } from "react-icons/fa";
 
-function Header({ mainContentRef }) {
+function Header() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -12,14 +12,6 @@ function Header({ mainContentRef }) {
     navigate("/login", { replace: true });
   };
 
-  const scrollToTop = () => {
-    if (mainContentRef.current) {
-      mainContentRef.current.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-    }
-  };
 
   const { user } = useSelector((state) => state.auth);
 
@@ -29,7 +21,7 @@ function Header({ mainContentRef }) {
     <div>
       <div className="p-4 px-20 flex justify-between items-center border-b border-border-pink">
         {/* change this depending on which tab user is in */}
-        <h1 onClick={scrollToTop} className="cursor-pointer text-xl font-semibold">
+        <h1 className="cursor-pointer text-xl font-semibold">
           Shared Journal
         </h1>
         <div className="flex gap-4 items-center">
