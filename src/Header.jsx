@@ -18,10 +18,10 @@ function Header() {
   const signedInUser = user.email?.split("@")[0];
 
   return (
-    <div>
-      <div className="p-2 px-20 flex justify-between items-center border-b border-border-pink">
+    <div className="border-b border-border-pink sticky top-0 z-50">
+      <div className="p-3 px-20 flex justify-between items-center">
         <h1 className="cursor-pointer text-xl font-semibold">Shared Journal</h1>
-        <h1 className="text-6xl font-extrabold flex items-center mb-1 ">
+        <h1 className="text-5xl font-extrabold flex items-center mb-1 ">
           Our Safe Space
         </h1>
         <div className="flex gap-4 items-center mr-2.5">

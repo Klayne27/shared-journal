@@ -31,7 +31,7 @@ function App() {
 
   if (authLoading && !isAuthenticated) {
     return (
-      <div className="flex justify-center items-center h-screen">
+      <div className="flex justify-center items-center h-screen bg-gradient-to-tr from-accent-pink-primary to-bg-dark">
         <p>Loading...</p>
       </div>
     );

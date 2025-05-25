@@ -83,7 +83,7 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
       onClick={onClick}
     >
       <p
-        className={`text-base ${
+        className={`text-base font-semibold ${
           authorDisplayName === "wayne" ? "text-blue-500" : "text-red-500"
         }`}
       >

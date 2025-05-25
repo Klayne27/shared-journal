@@ -101,7 +101,7 @@ function JournalEntryForm() {
           onClick={onFormOpen}
         />
         <input
-          placeholder="TITLE"
+          placeholder="Title"
           className="focus:outline-none text-2xl ml-14 mt-3 font-bold"
           maxLength={27}
           value={title}
@@ -110,7 +110,7 @@ function JournalEntryForm() {
           ref={titleInputRef}
         />
         <textarea
-          placeholder="What happened today?"
+          placeholder="Share your thoughts, dreams, or today's happenings..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
           className="resize-none focus:outline-none text-lg pb-10 ml-14 h-24 indie-flower"

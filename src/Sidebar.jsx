@@ -1,8 +1,6 @@
 import { NavLink } from "react-router-dom";
 import ModeToggler from "./ModeToggler";
 import Logo from "./Logo";
-import Settings from "./Settings";
-import Bookmarks from "./Bookmarks";
 import { useDispatch } from "react-redux";
 import { journalApi } from "./api/journalApi";
 
@@ -10,15 +8,26 @@ function Sidebar() {
   const dispatch = useDispatch();
 
   const handleLogoClick = () => {
-    console.log("Logo clicked! Invalidating all relevant data tags.");
-    dispatch(
-      journalApi.util.invalidateTags([
-        "Entries",
-        "Comments",
-        "Reactions",
-      ])
-    );
+    dispatch(journalApi.util.invalidateTags(["Entries", "Comments", "Reactions"]));
   };
+
+  const baseButtonClasses = `
+    flex items-center justify-center p-4 rounded-md text-center
+    border border-border-pink
+    transition duration-150 ease-in-out
+    font-semibold text-text-dark
+    whitespace-nowrap
+    active:scale-95
+  `;
+
+  const activeLinkClasses = `
+    bg-[#86c5ff] text-white border-[#86c5ff]
+    shadow-md
+  `;
+
+  const hoverLinkClasses = `
+    hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff] hover:scale-105
+  `;
 
   return (
     <div className="border-r border-border-pink flex flex-col row-span-full items-center justify-between py-10">
@@ -28,12 +37,38 @@ function Sidebar() {
         </NavLink>
 
         <div className="flex flex-col gap-4">
-          <NavLink to="/bookmarks">
-            <Bookmarks />
+          <NavLink
+            to="/"
+            onClick={handleLogoClick}
+            className={({ isActive }) =>
+              `${baseButtonClasses} ${hoverLinkClasses} ${
+                isActive ? activeLinkClasses : "bg-transparent"
+              }`
+            }
+          >
+            <p>Our Journal</p>
           </NavLink>
 
-          <NavLink to="/settings">
-            <Settings />
+          <NavLink
+            to="/bookmarks"
+            className={({ isActive }) =>
+              `${baseButtonClasses} ${hoverLinkClasses} ${
+                isActive ? activeLinkClasses : "bg-transparent"
+              }`
+            }
+          >
+            <p>Bookmarks</p>
+          </NavLink>
+
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              `${baseButtonClasses} ${hoverLinkClasses} ${
+                isActive ? activeLinkClasses : "bg-transparent"
+              }`
+            }
+          >
+            <p>Settings</p>
           </NavLink>
         </div>
       </div>

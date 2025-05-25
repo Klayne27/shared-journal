@@ -201,17 +201,19 @@ function JournalDetailPanel({ entry, onClose, className }) {
             </span>
             {entry.title}
           </h2>
-          <p
+          <div
             className={`text-sm mb-4 ${
-              authorDisplayName === "wayne" ? "text-blue-400" : "text-red-400"
+              authorDisplayName === "wayne" ? "text-blue-500" : "text-red-500"
             }`}
           >
-            {authorDisplayName.slice(0, 1).toUpperCase() + authorDisplayName.slice(1)}{" "}
+            <span className="text-base font-bold">
+              {authorDisplayName.slice(0, 1).toUpperCase() + authorDisplayName.slice(1)}{" "}
+            </span>
             <span className="text-text-muted">{formattedDate}</span>
-          </p>
+          </div>
 
           <div className="max-w-none text-lg leading-relaxed mb-6">
-            <p className="break-words indie-flower text-2xl">{entry.content}</p>
+            <p className="break-words indie-flower text-xl">{entry.content}</p>
           </div>
 
           <div className="border-t border-border border-b mb-4 pl-3 py-2">
@@ -255,11 +257,11 @@ function JournalDetailPanel({ entry, onClose, className }) {
             comments.map((comment) => (
               <div
                 key={comment.id}
-                className="bg-panel-blue-primary p-3 rounded-md text-sm"
+                className="bg-panel-blue-primary p-3 rounded-xl text-sm"
               >
                 <div className="flex justify-between items-start mb-1">
                   <p
-                    className={`font-semibold ${
+                    className={`font-semibold text-base ${
                       comment.user_email.split("@")[0] === "wayne"
                         ? "text-blue-500"
                         : "text-red-500"
@@ -287,7 +289,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
                     </button>
                   )}
                 </div>
-                <p className="text-text-dark indie-flower break-words">
+                <p className="text-text-dark indie-flower break-words text-lg">
                   {comment.content}
                 </p>
               </div>
@@ -305,7 +307,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
               value={newCommentContent}
               onChange={(e) => setNewCommentContent(e.target.value)}
               ref={commentInputRef}
-              className="w-full py-3 pl-5 pr-10 rounded-md bg-panel-blue-primary focus:outline-none focus:border-blue-500 text-text-dark placeholder-gray-500"
+              className="w-full py-3 pl-5 pr-10 rounded-md indie-flower text-xl bg-panel-blue-primary focus:outline-none focus:border-blue-500 text-text-dark placeholder-gray-500"
               disabled={!user}
             />
             <button
