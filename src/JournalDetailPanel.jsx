@@ -220,8 +220,8 @@ function JournalDetailPanel({ entry, onClose, className }) {
                       flex items-center gap-1 p-1 px-2 rounded-md border cursor-pointer
                       ${
                         hasUserReactedWithType(emoji)
-                          ? "bg-panel-blue-toggle text-text-dark border border-panel-blue-border hover:bg-[#72aee0]"
-                          : "bg-panel-blue-primary text-text-dark border-none hover:bg-panel-blue-hover"
+                          ? "bg-panel-blue-toggle text-black border border-panel-blue-border hover:bg-[#72aee0]"
+                          : "bg-panel-blue-primary text-black border-none hover:bg-panel-blue-hover"
                       }
                       transition-colors duration-200
                     `}

@@ -24,7 +24,6 @@ function JournalFeed({ searchQuery, onCardClick, selectedEntryId, gridClasses })
   } = useGetBookmarkedEntriesQuery(userId, {
     skip: !userId,
     selectFromResult: ({ data, ...rest }) => ({
-      // Transform data into a Set of ENTRY IDs for faster lookup
       data: new Set(data?.map((entry) => entry.id)),
       ...rest,
     }),

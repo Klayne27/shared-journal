@@ -2,7 +2,7 @@ import EmojiPicker from "emoji-picker-react";
 import toast from "react-hot-toast";
 import { useAddJournalEntryMutation } from "./api/journalApi";
 import { IoChatbubbleSharp } from "react-icons/io5";
-import {  useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { IoIosCloseCircle } from "react-icons/io";
 import { useSelector } from "react-redux";
 import { useForm } from "./contexts/FormProvider";

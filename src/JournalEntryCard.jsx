@@ -126,7 +126,7 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
           className={`absolute top-2 right-2 p-2 rounded-full text-xl transition duration-200 ${
             isBookmarkedByCurrentUser
               ? "text-amber-500 hover:text-amber-400"
-              : "text-gray-500 hover:text-gray-600"
+              : "text-text-dark hover:text-text-subtle"
           } ${isTogglingBookmark ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
           focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200`}
           aria-label={
@@ -149,7 +149,7 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
 
       <div className="flex justify-between mt-4">
         <p className="flex gap-1 items-center text-xl">
-          <span>
+          <span className="text-text-muted">
             <IoChatbubbleSharp />
           </span>
           {comments.length}

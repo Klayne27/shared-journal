@@ -8,10 +8,7 @@ const initialState = {
   isAuthenticated: false,
 };
 
-// Helper function to create or fetch a user's profile
-// This function will be called internally by your thunks
 async function upsertUserProfile(userId) {
-  // Fetch existing profile first
   const { data: existingProfile, error: fetchError } = await supabase
     .from("profiles")
     .select("username")
@@ -19,7 +16,6 @@ async function upsertUserProfile(userId) {
     .single();
 
   if (fetchError && fetchError.code !== "PGRST116") {
-    // PGRST116 means no rows found (profile doesn't exist)
     console.error("Error fetching existing profile:", fetchError);
     throw fetchError;
   }

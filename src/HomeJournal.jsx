@@ -1,10 +1,10 @@
+import JournalDetailPanel from "./JournalDetailPanel";
+import JournalEntryForm from "./JournalEntryForm";
+import JournalFeed from "./JournalFeed";
 import { HiMagnifyingGlass } from "react-icons/hi2";
 import { IoChatbubbleSharp } from "react-icons/io5";
 import { useRef, useState } from "react";
 import { useForm } from "./contexts/FormProvider";
-import JournalDetailPanel from "./JournalDetailPanel";
-import JournalEntryForm from "./JournalEntryForm";
-import JournalFeed from "./JournalFeed";
 
 function HomeJournal() {
   const [selectedEntry, setSelectedEntry] = useState(null);

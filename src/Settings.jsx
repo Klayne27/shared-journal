@@ -131,7 +131,7 @@ function Settings() {
             <button
               type="submit"
               className="cursor-pointer hover:scale-105 hover:bg-[#86c5ff] focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300
-              active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full
+              active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full border-border hover:shadow-md
             bg-[#a2d2ff] hover:text-text-dark flex items-center border disabled:opacity-60 disabled:cursor-not-allowed ease-in-out text-lg font-semibold shadow-md"
               disabled={isUpdatingUsername}
             >
@@ -205,7 +205,7 @@ function Settings() {
             <button
               type="submit"
               className="hover:bg-accent-pink-hover cursor-pointer hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-300
-              active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full
+              active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full border-border-pink hover:shadow-md
               bg-accent-pink-primary hover:text-text-dark flex items-center border disabled:opacity-60 disabled:cursor-not-allowed ease-in-out text-lg font-semibold shadow-md"
               disabled={loading}
             >
