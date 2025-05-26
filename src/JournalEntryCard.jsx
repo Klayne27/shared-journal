@@ -9,6 +9,7 @@ import {
   useToggleBookmarkMutation,
 } from "./api/journalApi";
 import toast from "react-hot-toast";
+import TimeAgo from "./TimeAgo";
 
 function JournalEntryCard({ entry, onClick, isSelected }) {
   const { user } = useSelector((state) => state.auth);
@@ -29,16 +30,6 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
   const { data: comments = [] } = useGetCommentsForEntryQuery(entry.id);
 
   const isBookmarkedByCurrentUser = entry.isBookmarked || false;
-
-  const createdAtDate = new Date(entry.created_at);
-  const formattedDate = createdAtDate.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
 
   const groupedReactions = reactions.reduce((acc, reaction) => {
     acc[reaction.type] = (acc[reaction.type] || 0) + 1;
@@ -116,7 +107,9 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
         }`}
       >
         {entry.author_name}{" "}
-        <span className="text-xs text-text-muted">{formattedDate}</span>
+        <span className="text-xs text-text-muted">
+          <TimeAgo timestamp={entry.created_at} />
+        </span>
       </p>
       <p className="font-bold text-2xl mb-2">{entry.title}</p>
       {userId && (
