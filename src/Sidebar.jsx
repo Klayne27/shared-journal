@@ -21,12 +21,12 @@ function Sidebar() {
   `;
 
   const activeLinkClasses = `
-    bg-[#86c5ff] text-white border-[#86c5ff]
+    bg-[#a2d2ff] text-white border-[#86c5ff]
     shadow-md
   `;
 
   const hoverLinkClasses = `
-    hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff] hover:scale-105 hover:shadow-md
+    hover:bg-[#86c5ff] hover:text-white hover:border-[#86c5ff] hover:scale-105 hover:shadow-md
   `;
 
   return (
