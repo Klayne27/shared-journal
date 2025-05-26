@@ -10,6 +10,8 @@ function FormProvider({ children }) {
 
   const handleFormOpen = () => {
     setIsFormOpen((form) => !form);
+    setTitle('')
+    setContent('')
   };
 
   const value = {

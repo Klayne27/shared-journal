@@ -163,7 +163,7 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
           <p className="text-gray-400">Loading reactions...</p>
         ) : (
           <div className="flex flex-wrap gap-1">
-            {["👍", "❤️", "🫂", "😂"].map((emoji) => (
+            {["👍", "❤️", "🫂", "😂", "😡"].map((emoji) => (
               <button
                 key={emoji}
                 onClick={(e) => {
@@ -171,10 +171,10 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
                   handleReactionToggle(emoji);
                 }}
                 className={`
-                      flex items-center gap-1 p-1 px-2 rounded-lg border cursor-pointer transition duration-200
+                      flex items-center gap-1 p-1 px-2 rounded-md cursor-pointer transition duration-200
                       ${
                         hasUserReactedWithType(emoji)
-                          ? "bg-panel-blue-toggle text-black border border-panel-blue-border hover:bg-panel-blue-primary"
+                          ? "bg-panel-blue-toggle text-black  hover:bg-[#72aee0]"
                           : "bg-panel-blue-primary text-black border-none hover:bg-panel-blue-hover"
                       }
                       transition-colors duration-200

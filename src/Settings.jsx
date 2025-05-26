@@ -102,7 +102,7 @@ function Settings() {
   if (!user) {
     return (
       <div className="settings-page p-8 flex items-center justify-center min-h-screen-minus-header">
-        <div className="bg-white p-8 rounded-lg shadow-xl text-center">
+        <div className="bg-white p-8 rounded-xl shadow-xl text-center">
           <p className="text-gray-600 text-lg">Please log in to access your settings.</p>
         </div>
       </div>
@@ -111,7 +111,7 @@ function Settings() {
 
   return (
     <div className=" p-8 w-[70vh] mx-auto bg-pink-100 rounded-xl shadow-md mt-6">
-      <section className="mb-10 p-6 bg-white rounded-lg shadow-inner">
+      <section className="mb-10 p-6 bg-white rounded-xl shadow-inner">
         <h3 className="text-2xl font-semibold mb-5 text-gray-700">Change Username</h3>
         <form onSubmit={handleUpdateUsername} className="space-y-5">
           <div>
@@ -127,7 +127,7 @@ function Settings() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Who will you be today?"
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition duration-150 ease-in-out text-lg"
+              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-300 transition duration-150 ease-in-out text-lg"
               required
               disabled={isUpdatingUsername}
             />
@@ -135,7 +135,7 @@ function Settings() {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="cursor-pointer hover:scale-105 hover:bg-[#86c5ff]
+              className="cursor-pointer hover:scale-105 hover:bg-[#86c5ff] focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300
               active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full
             bg-[#a2d2ff] hover:text-text-dark flex items-center border disabled:opacity-60 disabled:cursor-not-allowed ease-in-out text-lg font-semibold shadow-md"
               disabled={isUpdatingUsername}
@@ -145,7 +145,7 @@ function Settings() {
           </div>
         </form>
       </section>
-      <section className="p-6 bg-white rounded-lg shadow-inner">
+      <section className="p-6 bg-white rounded-xl shadow-inner">
         <h3 className="text-2xl font-semibold mb-5 text-gray-700">Change Password</h3>
         <form onSubmit={handleChangePassword} className="space-y-5 relative">
           <button
@@ -167,7 +167,7 @@ function Settings() {
               id="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-red-400 transition duration-150 ease-in-out text-lg"
+              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300 transition duration-150 ease-in-out text-lg"
               disabled={loading}
             />
           </div>
@@ -184,7 +184,7 @@ function Settings() {
               id="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-red-400 transition duration-150 ease-in-out text-lg"
+              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300 transition duration-150 ease-in-out text-lg"
               required
               disabled={loading}
             />
@@ -201,7 +201,7 @@ function Settings() {
               id="confirm-new-password"
               value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-red-400 transition duration-150 ease-in-out text-lg"
+              className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300 transition duration-150 ease-in-out text-lg"
               required
               disabled={loading}
             />
@@ -209,7 +209,7 @@ function Settings() {
           <div className="flex justify-end">
             <button
               type="submit"
-              className="hover:bg-accent-pink-hover cursor-pointer hover:scale-105
+              className="hover:bg-accent-pink-hover cursor-pointer hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-300
               active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full
             bg-accent-pink-primary hover:text-text-dark flex items-center border disabled:opacity-60 disabled:cursor-not-allowed ease-in-out text-lg font-semibold shadow-md"
               disabled={loading}

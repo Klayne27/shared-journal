@@ -43,7 +43,10 @@ const LoginPage = () => {
         )}
         <form onSubmit={handleLogin}>
           <div className="mb-4">
-            <label className="block text-text-dark text-sm font-bold mb-2" htmlFor="email">
+            <label
+              className="block text-text-dark text-sm font-bold mb-2"
+              htmlFor="email"
+            >
               Email
             </label>
             <input
@@ -84,7 +87,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading}
-              className="cursor-pointer hover:scale-105 transition duration-150 text-text-dark px-4 py-2 rounded-full hover:shadow-lg bg-[#a2d2ff] hover:text-text-dark flex items-center border hover:bg-[#86c5ff]"
+              className="cursor-pointer font-bold hover:scale-105 transition duration-150 text-text-dark px-4 py-2 rounded-full hover:shadow-lg bg-[#a2d2ff] hover:text-text-dark active:scale-95 flex items-center border border-border hover:shadow-md hover:bg-[#86c5ff]"
             >
               {loading ? "Logging In..." : "Unlock Journal"}
             </button>

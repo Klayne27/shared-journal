@@ -11,13 +11,15 @@ import {
   useDeleteCommentMutation,
 } from "./api/journalApi";
 import EmojiPicker from "emoji-picker-react";
+import toast from "react-hot-toast";
 
 function JournalDetailPanel({ entry, onClose, className }) {
   const { user } = useSelector((state) => state.auth);
 
   const commentInputRef = useRef(null);
   const emojiPickerRef = useRef(null);
-  const panelRef = useRef(null); // <--- NEW: Ref for the JournalDetailPanel itself
+  const panelRef = useRef(null);
+  const commentsContainerRef = useRef(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [newCommentContent, setNewCommentContent] = useState("");
 
@@ -72,15 +74,18 @@ function JournalDetailPanel({ entry, onClose, className }) {
     }
   };
 
-  const { data: comments = [], isLoading: isLoadingComments } =
-    useGetCommentsForEntryQuery(entry.id);
+  const {
+    data: comments = [],
+    isLoading: isLoadingComments,
+    refetch: refetchComments,
+  } = useGetCommentsForEntryQuery(entry.id);
   const [addComment] = useAddCommentMutation();
   const [deleteComment] = useDeleteCommentMutation();
 
   const handleAddComment = async (e) => {
     e.preventDefault();
     if (!newCommentContent.trim() || !user) {
-      alert("Please enter a comment and ensure you are logged in.");
+      toast.error("Please enter a comment and ensure you are logged in.");
       return;
     }
 
@@ -92,18 +97,22 @@ function JournalDetailPanel({ entry, onClose, className }) {
         content: newCommentContent,
       }).unwrap();
       setNewCommentContent("");
+      await refetchComments();
+
     } catch (error) {
       console.error("Failed to add comment:", error);
-      alert("Failed to add comment.");
+      toast.error("Failed to add comment.");
     }
   };
 
   const handleDeleteComment = async (commentId) => {
     try {
       await deleteComment({ commentId }).unwrap();
+      await refetchComments();
+      toast.success("Comment deleted!");
     } catch (error) {
       console.error("Failed to delete comment:", error);
-      alert("Failed to delete comment.");
+      toast.error("Failed to delete comment.");
     }
   };
 
@@ -131,6 +140,12 @@ function JournalDetailPanel({ entry, onClose, className }) {
     }
     setShowEmojiPicker(false);
   };
+
+  useEffect(() => {
+    if (!isLoadingComments && commentsContainerRef.current) {
+      commentsContainerRef.current.scrollTop = commentsContainerRef.current.scrollHeight;
+    }
+  }, [comments, isLoadingComments]);
 
   // useEffect for closing EmojiPicker on outside click
   useEffect(() => {
@@ -163,12 +178,11 @@ function JournalDetailPanel({ entry, onClose, className }) {
 
   const createdAtDate = new Date(entry.created_at);
   const formattedDate = createdAtDate.toLocaleString(undefined, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: true,
+    month: "2-digit",
+    year: "2-digit",
+    day: "numeric",
   });
 
   return (
@@ -185,12 +199,15 @@ function JournalDetailPanel({ entry, onClose, className }) {
         <p className="pl-5 font-bold truncate">{entry.title}</p>
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-3xl cursor-pointer z-10 text-text-muted hover:text-text-dark hover:scale-105 duration-300"
+          className="absolute top-4 right-4 text-3xl cursor-pointer z-10 text-text-dark hover:text-text-muted hover:scale-110 duration-200"
         >
           <IoIosCloseCircle className="w-8 h-8" />
         </button>
       </div>
-      <div className="flex-grow overflow-y-auto pr-2 custom-scrollbar">
+      <div
+        ref={commentsContainerRef}
+        className="flex-grow overflow-y-auto pr-2 custom-scrollbar"
+      >
         <div>
           <h2 className="text-4xl font-bold mb-4 flex flex-col gap-4 break-words">
             <span>
@@ -205,8 +222,8 @@ function JournalDetailPanel({ entry, onClose, className }) {
                 : "text-red-500"
             }`}
           >
-            <span className="text-base font-bold">{entry.author_name} </span>
-            <span className="text-text-muted">{formattedDate}</span>
+            <span className="text-lg font-bold">{entry.author_name} </span>
+            <span className="text-text-dark font-semibold">{formattedDate}</span>
           </div>
 
           <div className="max-w-none text-lg leading-relaxed mb-6">
@@ -219,15 +236,15 @@ function JournalDetailPanel({ entry, onClose, className }) {
               <p className="text-gray-400">Loading reactions...</p>
             ) : (
               <div className="flex flex-wrap gap-1">
-                {["👍", "❤️", "🫂", "😂"].map((emoji) => (
+                {["👍", "❤️", "🫂", "😂", "😡"].map((emoji) => (
                   <button
                     key={emoji}
                     onClick={() => handleReactionToggle(emoji)}
                     className={`
-                      flex items-center gap-1 p-1 px-2 rounded-lg border cursor-pointer
+                      flex items-center gap-1 p-1 px-2 rounded-md border cursor-pointer
                       ${
                         hasUserReactedWithType(emoji)
-                          ? "bg-panel-blue-toggle text-text-dark border border-panel-blue-border"
+                          ? "bg-panel-blue-toggle text-text-dark border border-panel-blue-border hover:bg-[#72aee0]"
                           : "bg-panel-blue-primary text-text-dark border-none hover:bg-panel-blue-hover"
                       }
                       transition-colors duration-200
@@ -254,19 +271,22 @@ function JournalDetailPanel({ entry, onClose, className }) {
             comments.map((comment) => (
               <div
                 key={comment.id}
-                className="bg-panel-blue-primary p-3 rounded-xl text-sm"
+                className={`p-3 rounded-xl text-sm ${
+                  comment.user_id === "44c8b849-aa86-4c04-a50b-110dacc71021"
+                    ? "bg-panel-blue-primary"
+                    : "bg-[#e7b6cf]"
+                }`}
               >
                 <div className="flex justify-between items-start mb-1">
                   <p
                     className={`font-semibold text-base ${
                       comment.user_id === "44c8b849-aa86-4c04-a50b-110dacc71021"
-                        ? "text-blue-500"
-                        : "text-red-500"
+                        ? "text-blue-600"
+                        : "text-red-600"
                     }`}
                   >
-                    {comment.user_email.split("@")[0].slice(0, 1).toUpperCase() +
-                      comment.user_email.split("@")[0].slice(1)}
-                    <span className="text-xs text-gray-500 ml-2">
+                    {comment.profiles?.username}
+                    <span className="text-xs text-text-muted ml-2">
                       {new Date(comment.created_at).toLocaleString(undefined, {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -304,7 +324,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
               value={newCommentContent}
               onChange={(e) => setNewCommentContent(e.target.value)}
               ref={commentInputRef}
-              className="w-full py-3 pl-5 pr-10 rounded-md indie-flower text-xl bg-panel-blue-primary focus:outline-none focus:border-blue-500 text-text-dark placeholder-gray-500"
+              className={`w-full py-3 pl-5 pr-10 rounded-xl indie-flower text-xl bg-bg-tertiary focus:outline-none focus:border-blue-500 text-text-dark placeholder-gray-500`}
               disabled={!user}
             />
             <button
@@ -327,7 +347,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
           </div>
           <button
             type="submit"
-            className={`border-border-color cursor-pointer hover:scale-105 active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:text-text-dark flex items-center hover:bg-[#86c2ff]`}
+            className={`border-border-color cursor-pointer hover:scale-105 active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full text-lg font-bold bg-[#a2d2ff] hover:text-text-dark flex gap-1 items-center  hover:bg-[#86c2ff] hover:shadow-md`}
             disabled={!user || !newCommentContent.trim()}
           >
             <IoChatbubbleSharp />

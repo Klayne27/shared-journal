@@ -1,5 +1,4 @@
 import { NavLink } from "react-router-dom";
-import ModeToggler from "./ModeToggler";
 import Logo from "./Logo";
 import { useDispatch } from "react-redux";
 import { journalApi } from "./api/journalApi";
@@ -13,7 +12,8 @@ function Sidebar() {
 
   const baseButtonClasses = `
     flex items-center justify-center p-4 rounded-md text-center
-    border border-border-pink
+    text-lg
+    border-2 border-border-pink
     transition duration-150 ease-in-out
     font-semibold text-text-dark
     whitespace-nowrap
@@ -72,9 +72,7 @@ function Sidebar() {
           </NavLink>
         </div>
       </div>
-      <div>
-        <ModeToggler />
-      </div>
+
     </div>
   );
 }

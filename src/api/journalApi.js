@@ -118,7 +118,7 @@ export const journalApi = createApi({
       queryFn: async (entryId) => {
         const { data, error } = await supabase
           .from("comments")
-          .select("*")
+          .select("*, profiles(username)")
           .eq("entry_id", entryId)
           .order("created_at", { ascending: true });
         if (error) return { error };

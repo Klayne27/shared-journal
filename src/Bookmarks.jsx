@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import JournalEntryCard from "./JournalEntryCard";
-import JournalDetailPanel from "./JournalDetailPanel"; // Import JournalDetailPanel
+import JournalDetailPanel from "./JournalDetailPanel";
 import { useGetBookmarkedEntriesQuery } from "./api/journalApi";
 import { useSelector } from "react-redux";
 import { HiMagnifyingGlass } from "react-icons/hi2";

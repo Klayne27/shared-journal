@@ -1,30 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Indie+Flower&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap');
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Indie+Flower&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap");
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Primary Backgrounds */
-  --color-bg-primary: #F0F8FF; /* AliceBlue */
+  --color-bg-primary: #f0f8ff; /* AliceBlue */
   --color-bg-secondary: #ffedf6; /* Pure white */
-  --color-bg-tertiary: #E6F3FF; /* Lighter pale blue */
+  --color-bg-tertiary: #e6f3ff; /* Lighter pale blue */
   --color-bg-dark: #c9e5ff;
   --color-bg-inner-card: #cce5f9;
 
   /* Text & Neutrals */
   --color-text-dark: #333333; /* Soft dark grey */
   --color-text-muted: #666666; /* Medium grey */
-  --color-text-subtle: #A0A0A0; /* Light grey */
+  --color-text-subtle: #a0a0a0; /* Light grey */
   --color-border: #60caff; /* Very light blue */
   --color-border-pink: #ffa5d2;
 
   /* Accents & System */
-  --color-accent-blue-primary: #ADD8E6; /* Light Blue */
   --color-accent-blue-hover: #abd6fc; /* Sky Blue */
-  --color-accent-pink-primary: #FFB6C1; /* Light Pink */
-  --color-accent-pink-hover: #FF8FAB; /* Deeper Pink */
-  --color-system-success: #98FB98; /* Pale Green */
-  --color-system-error: #FF6B6B; /* Soft Red */
-  --color-user-primary: #B0E0E6; /* Powder Blue */
-  --color-user-secondary: #FFDAB9; /* Peach Puff */
+  --color-accent-pink-primary: #ffb6c1; /* Light Pink */
+  --color-accent-pink-hover: #ff8fab; /* Deeper Pink */
 
   /* Entry Panel */
   --color-panel-blue-primary: #86beef;
@@ -34,11 +31,11 @@
 }
 
 body {
-    color: var(--color-text-dark);
-    font-family: "Roboto Mono", monospace;
-    font-optical-sizing: auto;
-    font-weight: 400;
-    font-style: normal;
+  color: var(--color-text-dark);
+  font-family: "Roboto Mono", monospace;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -67,7 +64,6 @@ body {
   width: 9px;
   height: 1px;
   background-color: transparent;
-
 }
 
 ::-webkit-scrollbar-thumb {
@@ -82,8 +78,8 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background-color: transparent; 
-  border-radius: 4px; 
+  background-color: transparent;
+  border-radius: 4px;
 }
 
 /* Handle corner where vertical and horizontal scrollbars meet */

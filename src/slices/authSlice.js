@@ -1,7 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { supabase } from "../api/supabase";
 
-
 const initialState = {
   user: null, // This will now hold user + profile data
   loading: false,
@@ -99,7 +98,7 @@ const authSlice = createSlice({
       .addCase(getSession.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      });
+      })
   },
 });
 

@@ -19,7 +19,6 @@ function JournalEntryForm() {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [activeInputRef, setActiveInputRef] = useState(null);
 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!content.trim() || !title) return;
@@ -33,7 +32,7 @@ function JournalEntryForm() {
       }).unwrap();
       setTitle("");
       setContent("");
-      onFormOpen(); // Close form after successful submission
+      onFormOpen();
     } catch (error) {
       console.error("Failed to add entry", { error });
     }
@@ -97,7 +96,7 @@ function JournalEntryForm() {
         onSubmit={handleSubmit}
       >
         <IoIosCloseCircle
-          className="absolute left-4 top-4 h-8 w-8 cursor-pointer text-text-muted hover:text-text-dark hover:scale-105 duration-300"
+          className="absolute left-4 top-4 h-8 w-8 cursor-pointer text-text-dark hover:text-text-muted hover:scale-110 duration-200"
           onClick={onFormOpen}
         />
         <input
@@ -123,21 +122,19 @@ function JournalEntryForm() {
             <button
               type="button"
               onClick={handleEmojiButtonClick} // Use the new handler
-              className="text-2xl cursor-pointer hover:scale-110 transition-transform duration-150"
+              className="text-2xl cursor-pointer hover:scale-110 transition-transform duration-150 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               aria-label="Toggle emoji picker"
             >
               😊
             </button>
             {showEmojiPicker && (
               <span className="absolute z-50" ref={emojiPickerRef}>
-                {" "}
-                {/* Attach ref here */}
                 <EmojiPicker onEmojiClick={onEmojiClick} />
               </span>
             )}
           </div>
           <button
-            className="px-3.5 py-1 hover:scale-105 duration-150 active:scale-95 border rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary"
+            className="px-3.5 py-1 focus:outline-none focus:ring-3 focus:ring-blue-300 focus:ring-offset-1 focus:border-blue-300 hover:scale-105 duration-150 active:scale-95 hover:shadow-md border border-border-pink rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary"
             type="submit"
           >
             <span>

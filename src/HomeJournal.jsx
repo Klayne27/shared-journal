@@ -46,7 +46,7 @@ function HomeJournal() {
           }
         >
           {isFormOpen ? (
-              <JournalEntryForm />
+            <JournalEntryForm />
           ) : (
             <div className="col-span-full border border-border items-center justify-between rounded-xl flex p-3 px-5 bg-bg-tertiary mb-4">
               <div className="flex gap-3 items-center flex-grow">
@@ -65,7 +65,7 @@ function HomeJournal() {
                 />
               </div>
               <button
-                className="border border-gray-600 hover:scale-105 duration-150 active:scale-95 bg-accent-pink-primary rounded-full px-3.5 py-1 flex items-center gap-2 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover text-text-dark"
+                className="border border-border-pink hover:shadow-md hover:scale-105 duration-150 active:scale-95 bg-accent-pink-primary rounded-full px-3.5 py-1 flex items-center gap-2 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover text-text-dark"
                 onClick={onFormOpen}
               >
                 <span>
