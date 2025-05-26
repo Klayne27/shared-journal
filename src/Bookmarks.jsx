@@ -1,17 +1,17 @@
-import { useRef, useState } from "react";
-import JournalEntryCard from "./JournalEntryCard";
 import JournalDetailPanel from "./JournalDetailPanel";
+import JournalEntryCard from "./JournalEntryCard";
 import { useGetBookmarkedEntriesQuery } from "./api/journalApi";
-import { useSelector } from "react-redux";
 import { HiMagnifyingGlass } from "react-icons/hi2";
+import { useRef, useState } from "react";
+import { useSelector } from "react-redux";
 
 function Bookmarks() {
+  const [selectedEntry, setSelectedEntry] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const inputRef = useRef(null);
   const { user } = useSelector((state) => state.auth);
-  const userId = user?.id;
 
-  const [selectedEntry, setSelectedEntry] = useState(null);
+  const userId = user?.id;
 
   const {
     data: bookmarkedEntries,
@@ -22,12 +22,10 @@ function Bookmarks() {
     skip: !userId,
   });
 
-  // Function to handle clicking on a bookmark card
   const handleCardClick = (entry) => {
     setSelectedEntry(entry);
   };
 
-  // Function to close the detail panel
   const closeDetailPanel = () => {
     setSelectedEntry(null);
   };
@@ -42,22 +40,13 @@ function Bookmarks() {
     entry.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-
   const journalFeedGridClasses = selectedEntry
-    ? "grid-cols-1" // When panel is open, show feed in single column
-    : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"; // Regular grid when panel is closed
+    ? "grid-cols-1"
+    : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
 
   const mainLayoutClasses = selectedEntry
-    ? "grid grid-cols-1 lg:grid-cols-2 gap-4" // Use grid for 2 columns when panel is open
-    : "grid grid-cols-1"; // Single column layout when panel is closed (for full width feed)
-
-  if (!userId) {
-    return (
-      <div className="bookmarks-dashboard p-4 flex justify-center items-center h-full">
-        <p className="text-gray-600 text-lg">Please log in to view your bookmarks.</p>
-      </div>
-    );
-  }
+    ? "grid grid-cols-1 lg:grid-cols-2 gap-4"
+    : "grid grid-cols-1";
 
   if (isLoading) {
     return (
@@ -79,20 +68,18 @@ function Bookmarks() {
   if (bookmarkedEntries.length === 0) {
     return (
       <div className="bookmarks-dashboard p-4 flex justify-center items-center h-full">
-        <p className="text-gray-600 text-lg">You haven't bookmarked any entries yet.</p>
+        <p className="text-text-muted text-lg">You haven't bookmarked any entries yet.</p>
       </div>
     );
   }
 
   return (
     <>
-      {/* Apply dynamic padding and layout classes based on selectedEntry */}
       <div className={`${selectedEntry ? "px-5" : "px-20"} ${mainLayoutClasses} mt-15`}>
         <div
           className={
-            selectedEntry
-              ? "overflow-y-auto overflow-x-hidden max-h-[calc(100vh-160px)] pr-4"
-              : ""
+            selectedEntry &&
+            "overflow-y-auto overflow-x-hidden max-h-[calc(100vh-160px)] pr-4"
           }
         >
           <div className="col-span-full border border-border items-center justify-between rounded-xl flex p-[17px] px-5 bg-bg-tertiary mb-4">
@@ -117,14 +104,13 @@ function Bookmarks() {
               <JournalEntryCard
                 key={entry.id}
                 entry={entry}
-                onClick={() => handleCardClick(entry)} // Pass the click handler
-                isSelected={selectedEntry?.id === entry.id} // Highlight selected card
+                onClick={() => handleCardClick(entry)}
+                isSelected={selectedEntry?.id === entry.id}
               />
             ))}
           </div>
         </div>
 
-        {/* Conditionally render JournalDetailPanel */}
         {selectedEntry && (
           <JournalDetailPanel
             entry={selectedEntry}

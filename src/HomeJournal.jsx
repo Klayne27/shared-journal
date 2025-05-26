@@ -1,17 +1,16 @@
-import { useRef, useState } from "react";
-import JournalEntryForm from "./JournalEntryForm";
 import { HiMagnifyingGlass } from "react-icons/hi2";
 import { IoChatbubbleSharp } from "react-icons/io5";
+import { useRef, useState } from "react";
 import { useForm } from "./contexts/FormProvider";
-import JournalFeed from "./JournalFeed";
 import JournalDetailPanel from "./JournalDetailPanel";
+import JournalEntryForm from "./JournalEntryForm";
+import JournalFeed from "./JournalFeed";
 
 function HomeJournal() {
-  const { isFormOpen, onFormOpen } = useForm();
-  const [searchQuery, setSearchQuery] = useState("");
-  const inputRef = useRef(null);
-
   const [selectedEntry, setSelectedEntry] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const { isFormOpen, onFormOpen } = useForm();
+  const inputRef = useRef(null);
 
   const handleMagnifyingGlassClick = () => {
     if (inputRef.current) {

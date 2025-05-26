@@ -1,23 +1,25 @@
+import EmojiPicker from "emoji-picker-react";
+import toast from "react-hot-toast";
+import { useAddJournalEntryMutation } from "./api/journalApi";
+import { IoChatbubbleSharp } from "react-icons/io5";
 import {  useRef, useState } from "react";
 import { IoIosCloseCircle } from "react-icons/io";
-import { IoChatbubbleSharp } from "react-icons/io5";
-import { useForm } from "./contexts/FormProvider";
-import { useAddJournalEntryMutation } from "./api/journalApi";
 import { useSelector } from "react-redux";
-import EmojiPicker from "emoji-picker-react";
+import { useForm } from "./contexts/FormProvider";
 
 function JournalEntryForm() {
   const { content, setContent, title, setTitle, onFormOpen } = useForm();
-  const [addJournalEntry] = useAddJournalEntryMutation();
   const { user } = useSelector((state) => state.auth);
-
-  const formRef = useRef(null);
-  const titleInputRef = useRef(null);
-  const contentTextAreaRef = useRef(null);
-  const emojiPickerRef = useRef(null); 
 
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [activeInputRef, setActiveInputRef] = useState(null);
+  
+  const contentTextAreaRef = useRef(null);
+  const emojiPickerRef = useRef(null); 
+  const titleInputRef = useRef(null);
+  const formRef = useRef(null);
+  
+  const [addJournalEntry] = useAddJournalEntryMutation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -35,6 +37,7 @@ function JournalEntryForm() {
       onFormOpen();
     } catch (error) {
       console.error("Failed to add entry", { error });
+      toast.error('Failed to add entry.')
     }
   };
 
@@ -46,6 +49,18 @@ function JournalEntryForm() {
     }
   };
 
+  const handleEmojiButtonClick = () => {
+    setShowEmojiPicker((prev) => !prev);
+
+    if (activeInputRef && activeInputRef.current) {
+      activeInputRef.current.focus();
+    }
+
+    else if (titleInputRef.current) {
+      titleInputRef.current.focus();
+    }
+  };
+  
   const onEmojiClick = (emojiData) => {
     const emoji = emojiData.emoji;
     if (activeInputRef && activeInputRef.current) {
@@ -73,19 +88,6 @@ function JournalEntryForm() {
       }, 0);
     }
     setShowEmojiPicker(false);
-  };
-
-  // Handler for emoji button click, focusing the active input
-  const handleEmojiButtonClick = () => {
-    setShowEmojiPicker((prev) => !prev);
-    // Focus the last active input if it exists
-    if (activeInputRef && activeInputRef.current) {
-      activeInputRef.current.focus();
-    }
-    // If no input was active, or if you want a default, focus the title input
-    else if (titleInputRef.current) {
-      titleInputRef.current.focus();
-    }
   };
 
   return (
@@ -121,7 +123,7 @@ function JournalEntryForm() {
           <div className="relative">
             <button
               type="button"
-              onClick={handleEmojiButtonClick} // Use the new handler
+              onClick={handleEmojiButtonClick}
               className="text-2xl cursor-pointer hover:scale-110 transition-transform duration-150 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               aria-label="Toggle emoji picker"
             >

@@ -3,10 +3,10 @@ import { createContext, useContext, useState } from "react";
 const FormContext = createContext();
 
 function FormProvider({ children }) {
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [content, setContent] = useState("");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const handleFormOpen = () => {
     setIsFormOpen((form) => !form);

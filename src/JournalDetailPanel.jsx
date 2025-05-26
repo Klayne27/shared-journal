@@ -1,40 +1,60 @@
+import EmojiPicker from "emoji-picker-react";
+import toast from "react-hot-toast";
 import { useRef, useState, useEffect } from "react";
-import { IoIosCloseCircle } from "react-icons/io";
 import { IoChatbubbleSharp } from "react-icons/io5";
+import { IoIosCloseCircle } from "react-icons/io";
 import { useSelector } from "react-redux";
 import {
   useGetReactionsForEntryQuery,
-  useAddReactionMutation,
-  useDeleteReactionMutation,
   useGetCommentsForEntryQuery,
-  useAddCommentMutation,
+  useDeleteReactionMutation,
   useDeleteCommentMutation,
+  useAddReactionMutation,
+  useAddCommentMutation,
 } from "./api/journalApi";
-import EmojiPicker from "emoji-picker-react";
-import toast from "react-hot-toast";
 
 function JournalDetailPanel({ entry, onClose, className }) {
   const { user } = useSelector((state) => state.auth);
 
+  const [newCommentContent, setNewCommentContent] = useState("");
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  const commentsContainerRef = useRef(null);
   const commentInputRef = useRef(null);
   const emojiPickerRef = useRef(null);
   const panelRef = useRef(null);
-  const commentsContainerRef = useRef(null);
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [newCommentContent, setNewCommentContent] = useState("");
+
+  const [deleteReaction] = useDeleteReactionMutation();
+  const [addReaction] = useAddReactionMutation();
+
+  const [deleteComment] = useDeleteCommentMutation();
+  const [addComment] = useAddCommentMutation();
 
   const {
     data: reactions = [],
     isLoading: isLoadingReactions,
     refetch,
   } = useGetReactionsForEntryQuery(entry.id);
-  const [addReaction] = useAddReactionMutation();
-  const [deleteReaction] = useDeleteReactionMutation();
+
+  const {
+    data: comments = [],
+    isLoading: isLoadingComments,
+    refetch: refetchComments,
+  } = useGetCommentsForEntryQuery(entry.id);
 
   const groupedReactions = reactions.reduce((acc, reaction) => {
     acc[reaction.type] = (acc[reaction.type] || 0) + 1;
     return acc;
   }, {});
+
+  const createdAtDate = new Date(entry.created_at);
+  const formattedDate = createdAtDate.toLocaleString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    day: "numeric",
+  });
 
   const hasUserReactedWithType = (type) =>
     reactions.some((r) => r.user_id === user?.id && r.type === type);
@@ -43,10 +63,6 @@ function JournalDetailPanel({ entry, onClose, className }) {
     reactions.find((r) => r.user_id === user?.id && r.type === type)?.id;
 
   const handleReactionToggle = async (type) => {
-    if (!user) {
-      alert("Please log in to react!");
-      return;
-    }
 
     if (hasUserReactedWithType(type)) {
       const reactionIdToDelete = getUserReactionId(type);
@@ -57,7 +73,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
         await refetch();
       } catch (error) {
         console.error("Failed to delete reaction:", error);
-        alert("Failed to remove reaction.");
+        toast.error("Failed to delete reaction.");
       }
     } else {
       try {
@@ -67,27 +83,15 @@ function JournalDetailPanel({ entry, onClose, className }) {
           userEmail: user.email,
           type,
         }).unwrap();
-      } catch (error) {
-        console.error("Failed to add reaction:", error);
-        alert("Failed to add reaction.");
+      } catch (err) {
+        console.error("Failed to add reaction:", err)
+        toast.error("Failed to add reaction.");
       }
     }
   };
 
-  const {
-    data: comments = [],
-    isLoading: isLoadingComments,
-    refetch: refetchComments,
-  } = useGetCommentsForEntryQuery(entry.id);
-  const [addComment] = useAddCommentMutation();
-  const [deleteComment] = useDeleteCommentMutation();
-
   const handleAddComment = async (e) => {
     e.preventDefault();
-    if (!newCommentContent.trim() || !user) {
-      toast.error("Please enter a comment and ensure you are logged in.");
-      return;
-    }
 
     try {
       await addComment({
@@ -147,25 +151,6 @@ function JournalDetailPanel({ entry, onClose, className }) {
     }
   }, [comments, isLoadingComments]);
 
-  // useEffect for closing EmojiPicker on outside click
-  useEffect(() => {
-    if (showEmojiPicker) {
-      const handleDocumentClick = (event) => {
-        if (
-          commentInputRef.current &&
-          !commentInputRef.current.contains(event.target) &&
-          emojiPickerRef.current &&
-          !emojiPickerRef.current.contains(event.target)
-        ) {
-          setShowEmojiPicker(false);
-        }
-      };
-      document.addEventListener("mousedown", handleDocumentClick);
-      return () => {
-        document.removeEventListener("mousedown", handleDocumentClick);
-      };
-    }
-  }, [showEmojiPicker]);
 
   const handleEmojiButtonClick = () => {
     setShowEmojiPicker((prev) => !prev);
@@ -175,16 +160,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
   };
 
   if (!entry) return null;
-
-  const createdAtDate = new Date(entry.created_at);
-  const formattedDate = createdAtDate.toLocaleString(undefined, {
-    hour: "2-digit",
-    minute: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-    day: "numeric",
-  });
-
+  
   return (
     <div
       ref={panelRef}
@@ -320,7 +296,7 @@ function JournalDetailPanel({ entry, onClose, className }) {
           <div className="relative flex-grow">
             <input
               type="text"
-              placeholder={user ? "Add a comment..." : "Log in to comment..."}
+              placeholder={"Add a comment..."}
               value={newCommentContent}
               onChange={(e) => setNewCommentContent(e.target.value)}
               ref={commentInputRef}

@@ -82,7 +82,6 @@ body {
   border-radius: 4px;
 }
 
-/* Handle corner where vertical and horizontal scrollbars meet */
 ::-webkit-scrollbar-corner {
-  background-color: transparent; /* Or a color that matches your background */
+  background-color: transparent;
 }

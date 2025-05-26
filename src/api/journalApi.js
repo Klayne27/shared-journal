@@ -22,7 +22,7 @@ export const journalApi = createApi({
 
         const entriesWithAuthor = data.map((entry) => ({
           ...entry,
-          author_name: entry.profiles?.username || "Anonymous", // Extract username, default to 'Anonymous' if not found
+          author_name: entry.profiles?.username || "Anonymous",
         }));
 
         return { data: entriesWithAuthor };
@@ -50,19 +50,6 @@ export const journalApi = createApi({
         return { data };
       },
       invalidatesTags: [{ type: "Entries", id: "LIST" }],
-    }),
-    toggleFavoriteEntry: builder.mutation({
-      queryFn: async ({ entryId, isFavorite }) => {
-        const { data, error } = await supabase
-          .from("journal_entries")
-          .update({ is_favorite: isFavorite })
-          .eq("id", entryId)
-          .select()
-          .single();
-        if (error) return { error };
-        return { data };
-      },
-      invalidatesTags: (result, error, { entryId }) => [{ type: "Entries", id: entryId }],
     }),
     getReactionsForEntry: builder.query({
       queryFn: async (entryId) => {

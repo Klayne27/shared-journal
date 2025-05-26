@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
-import { signOutUser } from "./slices/authSlice";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaSignOutAlt } from "react-icons/fa";
+import { signOutUser } from "./slices/authSlice";
 
 function Header() {
   const dispatch = useDispatch();
@@ -9,8 +9,6 @@ function Header() {
   const location = useLocation();
 
   const { user } = useSelector((state) => state.auth);
-
-  console.log(user);
 
   const handleSignOut = async () => {
     await dispatch(signOutUser());
@@ -53,7 +51,6 @@ function Header() {
           >
             Sign out
             <span>
-              {" "}
               <span className="flex items-center">
                 <FaSignOutAlt />
               </span>

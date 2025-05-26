@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { supabase } from "../api/supabase";
 
 const initialState = {
-  user: null, // This will now hold user + profile data
+  user: null,
   loading: false,
   error: null,
   isAuthenticated: false,
@@ -10,7 +10,7 @@ const initialState = {
 
 // Helper function to create or fetch a user's profile
 // This function will be called internally by your thunks
-async function upsertUserProfile(userId, email) {
+async function upsertUserProfile(userId) {
   // Fetch existing profile first
   const { data: existingProfile, error: fetchError } = await supabase
     .from("profiles")
@@ -24,20 +24,12 @@ async function upsertUserProfile(userId, email) {
     throw fetchError;
   }
 
-  let usernameToUse = email.split("@")[0]; // Default from email
-
-  if (existingProfile && existingProfile.username) {
-    usernameToUse = existingProfile.username; // Use existing username if found
-  }
-  // If there's no existing profile OR if the existing profile had a null/empty username,
-  // then usernameToUse will remain the email part.
-
   const { data: profile, error } = await supabase
     .from("profiles")
     .upsert(
       {
         id: userId,
-        username: usernameToUse, // <--- Use the determined username here
+        username: existingProfile.username,
       },
       { onConflict: "id" }
     )
@@ -71,7 +63,6 @@ const authSlice = createSlice({
       })
       .addCase(signInUser.fulfilled, (state, action) => {
         state.loading = false;
-        // The action.payload now contains the user object combined with profile
         state.user = action.payload;
         state.isAuthenticated = true;
       })
@@ -90,7 +81,6 @@ const authSlice = createSlice({
         state.loading = true;
       })
       .addCase(getSession.fulfilled, (state, action) => {
-        // The action.payload now contains the user object combined with profile
         state.user = action.payload;
         state.isAuthenticated = !!action.payload;
         state.loading = false;
@@ -108,7 +98,6 @@ export default authSlice.reducer;
 export const signInUser = createAsyncThunk(
   "auth/signInUser",
   async ({ email, password }, { rejectWithValue }) => {
-    // Corrected rejectedValue to rejectWithValue
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -116,12 +105,11 @@ export const signInUser = createAsyncThunk(
       });
       if (error) throw error;
 
-      // After successful sign-in, ensure profile exists and fetch it
-      const profile = await upsertUserProfile(data.user.id, data.user.email);
-      // Return user object combined with profile data
+      const profile = await upsertUserProfile(data.user.id);
+
       return { ...data.user, profile };
     } catch (error) {
-      return rejectWithValue(error.message); // Corrected rejectedValue
+      return rejectWithValue(error.message);
     }
   }
 );
@@ -129,13 +117,13 @@ export const signInUser = createAsyncThunk(
 export const signOutUser = createAsyncThunk(
   "auth/signOutUser",
   async (_, { rejectWithValue }) => {
-    // Corrected rejectedValue to rejectWithValue
+
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       return null;
     } catch (error) {
-      return rejectWithValue(error.message); // Corrected rejectedValue
+      return rejectWithValue(error.message);
     }
   }
 );
@@ -143,7 +131,7 @@ export const signOutUser = createAsyncThunk(
 export const getSession = createAsyncThunk(
   "auth/getSession",
   async (_, { rejectWithValue }) => {
-    // Corrected rejectedValue
+
     try {
       const {
         data: { session },
@@ -152,14 +140,14 @@ export const getSession = createAsyncThunk(
       if (error) throw error;
 
       if (session) {
-        // If session exists, fetch or create the user's profile
-        const profile = await upsertUserProfile(session.user.id, session.user.email);
-        // Return user object combined with profile data
+
+        const profile = await upsertUserProfile(session.user.id);
+
         return { ...session.user, profile };
       }
       return null;
     } catch (error) {
-      return rejectWithValue(error.message); // Corrected rejectedValue
+      return rejectWithValue(error.message);
     }
   }
 );

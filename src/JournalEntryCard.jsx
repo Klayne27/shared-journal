@@ -1,3 +1,5 @@
+import { FaBookmark, FaRegBookmark } from "react-icons/fa";
+import { IoChatbubbleSharp } from "react-icons/io5";
 import { useSelector } from "react-redux";
 import {
   useAddReactionMutation,
@@ -6,43 +8,17 @@ import {
   useGetReactionsForEntryQuery,
   useToggleBookmarkMutation,
 } from "./api/journalApi";
-import { IoChatbubbleSharp } from "react-icons/io5";
-import { FaBookmark, FaRegBookmark } from "react-icons/fa";
+import toast from "react-hot-toast";
 
 function JournalEntryCard({ entry, onClick, isSelected }) {
   const { user } = useSelector((state) => state.auth);
+
   const userId = user?.id;
 
-  // Use the toggleBookmark mutation hook from RTK Query
   const [toggleBookmark, { isLoading: isTogglingBookmark }] = useToggleBookmarkMutation();
 
-  // Determine if the entry is currently bookmarked by the current user.
-  // This 'isBookmarked' flag needs to be present on the 'entry' object.
-  // We'll ensure this is added to entries in HomeJournal and Bookmarks.jsx later.
-  const isBookmarkedByCurrentUser = entry.isBookmarked || false; // Default to false if not provided
-
-  const handleBookmarkToggle = async (e) => {
-    e.stopPropagation();
-    if (!userId) {
-      alert("Please log in to bookmark entries.");
-      return;
-    }
-    try {
-      // Call the mutation with the necessary data
-      await toggleBookmark({
-        entryId: entry.id, // The ID of the journal entry
-        userId: userId, // The ID of the current user
-        isBookmarked: isBookmarkedByCurrentUser, // Pass current state to determine action (add/remove)
-      }).unwrap(); // .unwrap() allows handling errors directly with try/catch
-      console.log(`Bookmark toggled for entry ${entry.id}`);
-    } catch (error) {
-      console.error("Failed to toggle bookmark:", error);
-      alert("Failed to toggle bookmark. Please try again.");
-    }
-  };
-
-  const [addReaction] = useAddReactionMutation();
   const [deleteReaction] = useDeleteReactionMutation();
+  const [addReaction] = useAddReactionMutation();
 
   const {
     data: reactions = [],
@@ -50,7 +26,9 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
     refetch,
   } = useGetReactionsForEntryQuery(entry.id);
 
-  const { data = [] } = useGetCommentsForEntryQuery(entry.id);
+  const { data: comments = [] } = useGetCommentsForEntryQuery(entry.id);
+
+  const isBookmarkedByCurrentUser = entry.isBookmarked || false;
 
   const createdAtDate = new Date(entry.created_at);
   const formattedDate = createdAtDate.toLocaleString(undefined, {
@@ -66,6 +44,24 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
     acc[reaction.type] = (acc[reaction.type] || 0) + 1;
     return acc;
   }, {});
+
+  const handleBookmarkToggle = async (e) => {
+    e.stopPropagation();
+
+    try {
+      await toggleBookmark({
+        entryId: entry.id,
+        userId: userId,
+        isBookmarked: isBookmarkedByCurrentUser,
+      }).unwrap();
+      isBookmarkedByCurrentUser
+        ? toast.success("Bookmark removed!")
+        : toast.success("Bookmark added!");
+    } catch (error) {
+      console.error("Failed to toggle bookmark:", error);
+      toast.error("Failed to toggle bookmark");
+    }
+  };
 
   const hasUserReactedWithType = (type) =>
     reactions.some((r) => r.user_id === user?.id && r.type === type);
@@ -126,7 +122,7 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
       {userId && (
         <button
           onClick={handleBookmarkToggle}
-          disabled={isTogglingBookmark} // Disable button while the toggle is in progress
+          disabled={isTogglingBookmark}
           className={`absolute top-2 right-2 p-2 rounded-full text-xl transition duration-200 ${
             isBookmarkedByCurrentUser
               ? "text-amber-500 hover:text-amber-400"
@@ -156,7 +152,7 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
           <span>
             <IoChatbubbleSharp />
           </span>
-          {data.length}
+          {comments.length}
         </p>
         {isLoadingReactions ? (
           <p className="text-gray-400">Loading reactions...</p>

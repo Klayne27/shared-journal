@@ -1,29 +1,27 @@
-import { useState, useEffect } from "react"; // Import useEffect
+import toast from "react-hot-toast";
+import { useUpdateProfileUsernameMutation } from "./api/journalApi";
 import { useSelector, useDispatch } from "react-redux";
+import { useState, useEffect } from "react";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { supabase } from "./api/supabase";
 import { setUser } from "./slices/authSlice";
-import { useUpdateProfileUsernameMutation } from "./api/journalApi";
-import toast from "react-hot-toast"; // Import react-hot-toast
-import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 function Settings() {
   const { user } = useSelector((state) => state.auth);
+
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const dispatch = useDispatch();
 
   const [updateUsernameMutation, { isLoading: isUpdatingUsername }] =
     useUpdateProfileUsernameMutation();
 
-  const [username, setUsername] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
-  // No longer need message, messageType, or displayMessage
-  // const [message, setMessage] = useState("");
-  // const [messageType, setMessageType] = useState("");
-  const [loading, setLoading] = useState(false); // Still for password change
-
-  // Initialize username from user profile when component mounts or user changes
   useEffect(() => {
     if (user && user.profile?.username) {
       setUsername(user.profile.username);
@@ -32,10 +30,9 @@ function Settings() {
 
   const handleUpdateUsername = async (e) => {
     e.preventDefault();
-    // Remove setMessage and setMessageType
 
     if (!username) {
-      toast.error("Username cannot be empty."); // Use toast.error
+      toast.error("Username cannot be empty.");
       return;
     }
 
@@ -54,25 +51,24 @@ function Settings() {
       };
       dispatch(setUser(updatedUser));
 
-      toast.success("Username updated successfully!"); // Use toast.success
+      toast.success("Username updated successfully!");
     } catch (error) {
       console.error("Error updating username:", error);
-      toast.error(`Failed to update username: ${error.message || "Unknown error"}`); // Use toast.error
+      toast.error(`Failed to update username: ${error.message || "Unknown error"}`);
     }
   };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
     setLoading(true);
-    // Remove setMessage and setMessageType
 
     if (newPassword.length < 6) {
-      toast.error("New password must be at least 6 characters long."); // Use toast.error
+      toast.error("New password must be at least 6 characters long.");
       setLoading(false);
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      toast.error("New passwords do not match."); // Use toast.error
+      toast.error("New passwords do not match.");
       setLoading(false);
       return;
     }
@@ -82,19 +78,18 @@ function Settings() {
 
       if (error) throw error;
 
-      toast.success("Password updated successfully!"); // Use toast.success
+      toast.success("Password updated successfully!"); 
       setNewPassword("");
       setConfirmNewPassword("");
       setCurrentPassword("");
     } catch (error) {
       console.error("Error changing password:", error);
-      toast.error(`Failed to change password: ${error.message || "Unknown error"}`); // Use toast.error
+      toast.error(`Failed to change password: ${error.message || "Unknown error"}`);
     } finally {
       setLoading(false);
     }
   };
 
-  const [showPassword, setShowPassword] = useState(false);
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
@@ -211,7 +206,7 @@ function Settings() {
               type="submit"
               className="hover:bg-accent-pink-hover cursor-pointer hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-300
               active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full
-            bg-accent-pink-primary hover:text-text-dark flex items-center border disabled:opacity-60 disabled:cursor-not-allowed ease-in-out text-lg font-semibold shadow-md"
+              bg-accent-pink-primary hover:text-text-dark flex items-center border disabled:opacity-60 disabled:cursor-not-allowed ease-in-out text-lg font-semibold shadow-md"
               disabled={loading}
             >
               {loading ? "Changing..." : "Change Password"}

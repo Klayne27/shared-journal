@@ -1,15 +1,15 @@
-import { Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
-import AppLayout from "./AppLayout";
-import HomeJournal from "./HomeJournal";
-import Settings from "./Settings";
-import LoginPage from "./LoginPage";
-import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
-import { getSession, setUser } from "./slices/authSlice";
-import { supabase } from "./api/supabase";
 import FormProvider from "./contexts/FormProvider";
+import HomeJournal from "./HomeJournal";
+import AppLayout from "./AppLayout";
+import LoginPage from "./LoginPage";
 import Bookmarks from "./Bookmarks";
+import Settings from "./Settings";
+import { useDispatch, useSelector } from "react-redux";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { getSession, setUser } from "./slices/authSlice";
+import { useEffect } from "react";
+import { supabase } from "./api/supabase";
 import { Toaster } from "react-hot-toast";
 
 function App() {

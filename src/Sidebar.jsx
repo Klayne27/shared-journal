@@ -1,7 +1,7 @@
-import { NavLink } from "react-router-dom";
 import Logo from "./Logo";
 import { useDispatch } from "react-redux";
 import { journalApi } from "./api/journalApi";
+import { NavLink } from "react-router-dom";
 
 function Sidebar() {
   const dispatch = useDispatch();
