@@ -100,7 +100,6 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
     }
   };
 
-
   return (
     <div
       className={`
@@ -108,7 +107,7 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
         transition-all duration-200 ease-in-out
         hover:-translate-y-1 border hover:shadow-xl
         hover:bg-accent-blue-hover
-         border-border 
+         border-border
         ${isSelected ? " bg-accent-blue-hover" : "bg-bg-tertiary"}
       `}
       onClick={onClick}

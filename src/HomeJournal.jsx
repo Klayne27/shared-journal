@@ -37,7 +37,7 @@ function HomeJournal() {
 
   return (
     <>
-      <div className={`${selectedEntry ? "px-5" : "px-20"} ${mainLayoutClasses} mt-15`}>
+      <div className={`${selectedEntry ? "px-5" : "px-20"} ${mainLayoutClasses} mt-15 pb-2`}>
         <div
           className={
             selectedEntry
