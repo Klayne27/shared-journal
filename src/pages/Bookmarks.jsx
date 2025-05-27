@@ -1,15 +1,16 @@
-import JournalDetailPanel from "./JournalDetailPanel";
-import JournalEntryCard from "./JournalEntryCard";
-import { useGetBookmarkedEntriesQuery } from "./api/journalApi";
+
+import { useGetBookmarkedEntriesQuery } from "../api/journalApi";
 import { HiMagnifyingGlass } from "react-icons/hi2";
 import { useRef, useState } from "react";
 import { useSelector } from "react-redux";
+import JournalDetailPanel from "../components/entryPanel/JournalDetailPanel";
+import JournalEntryCard from "../components/journals/JournalEntryCard"
 
 function Bookmarks() {
+  const { user } = useSelector((state) => state.auth);
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const inputRef = useRef(null);
-  const { user } = useSelector((state) => state.auth);
 
   const userId = user?.id;
 

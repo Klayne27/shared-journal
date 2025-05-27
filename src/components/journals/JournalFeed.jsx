@@ -1,9 +1,9 @@
-import JournalEntryCard from "./JournalEntryCard";
+import JournalEntryCard from "../journals/JournalEntryCard"
 import { useSelector } from "react-redux";
 import {
   useGetJournalEntriesQuery,
   useGetBookmarkedEntriesQuery,
-} from "./api/journalApi";
+} from  "../../api/journalApi"
 
 function JournalFeed({ searchQuery, onCardClick, selectedEntryId, gridClasses }) {
   const { user } = useSelector((state) => state.auth);

@@ -1,9 +1,8 @@
-import Header from "./Header";
-import Sidebar from "./Sidebar";
+import Header from "../components/common/Header";
+import Sidebar from "../components/common/Sidebar";
 import { Outlet } from "react-router-dom";
 
 function AppLayout() {
-
   return (
     <div className="grid grid-cols-[1fr_5fr] grid-rows-[auto_1fr] h-dvh bg-bg-secondary dark:bg-bg-secondary-dark transition-colors">
       <Header />

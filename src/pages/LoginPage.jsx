@@ -1,4 +1,4 @@
-import { clearAuthError, signInUser } from "./slices/authSlice";
+import { clearAuthError, signInUser } from "../slices/authSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useState, useEffect } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";

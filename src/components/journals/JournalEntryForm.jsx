@@ -1,11 +1,11 @@
 import EmojiPicker from "emoji-picker-react";
 import toast from "react-hot-toast";
-import { useAddJournalEntryMutation } from "./api/journalApi";
+import { useAddJournalEntryMutation } from "../../api/journalApi";
 import { IoChatbubbleSharp } from "react-icons/io5";
 import { useRef, useState } from "react";
 import { IoIosCloseCircle } from "react-icons/io";
 import { useSelector } from "react-redux";
-import { useForm } from "./contexts/FormProvider";
+import { useForm } from "../../contexts/FormProvider";
 
 function JournalEntryForm() {
   const { content, setContent, title, setTitle, onFormOpen } = useForm();
@@ -13,12 +13,12 @@ function JournalEntryForm() {
 
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [activeInputRef, setActiveInputRef] = useState(null);
-  
+
   const contentTextAreaRef = useRef(null);
-  const emojiPickerRef = useRef(null); 
+  const emojiPickerRef = useRef(null);
   const titleInputRef = useRef(null);
   const formRef = useRef(null);
-  
+
   const [addJournalEntry] = useAddJournalEntryMutation();
 
   const handleSubmit = async (e) => {
@@ -32,12 +32,13 @@ function JournalEntryForm() {
         userId: user.id,
         userEmail: user.email,
       }).unwrap();
+      toast.success("Entry succesfully added!");
       setTitle("");
       setContent("");
       onFormOpen();
     } catch (error) {
       console.error("Failed to add entry", { error });
-      toast.error('Failed to add entry.')
+      toast.error("Failed to add entry.");
     }
   };
 
@@ -54,13 +55,11 @@ function JournalEntryForm() {
 
     if (activeInputRef && activeInputRef.current) {
       activeInputRef.current.focus();
-    }
-
-    else if (titleInputRef.current) {
+    } else if (titleInputRef.current) {
       titleInputRef.current.focus();
     }
   };
-  
+
   const onEmojiClick = (emojiData) => {
     const emoji = emojiData.emoji;
     if (activeInputRef && activeInputRef.current) {

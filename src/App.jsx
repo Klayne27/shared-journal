@@ -1,16 +1,16 @@
-import ProtectedRoute from "./ProtectedRoute";
-import FormProvider from "./contexts/FormProvider";
-import HomeJournal from "./HomeJournal";
-import AppLayout from "./AppLayout";
-import LoginPage from "./LoginPage";
-import Bookmarks from "./Bookmarks";
-import Settings from "./Settings";
 import { useDispatch, useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { getSession, setUser } from "./slices/authSlice";
 import { useEffect } from "react";
 import { supabase } from "./api/supabase";
 import { Toaster } from "react-hot-toast";
+import FormProvider from "./contexts/FormProvider";
+import AppLayout from "./pages/AppLayout";
+import HomeJournal from "./pages/HomeJournal";
+import Settings from "./pages/Settings";
+import LoginPage from "./pages/LoginPage";
+import Bookmarks from "./pages/Bookmarks";
+import ProtectedRoute from "./components/common/ProtectedRoute"
 
 function App() {
   const dispatch = useDispatch();

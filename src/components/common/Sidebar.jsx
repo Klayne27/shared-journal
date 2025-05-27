@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { journalApi } from "./api/journalApi";
+import { journalApi } from "../../api/journalApi";
 import { NavLink } from "react-router-dom";
 
 function Sidebar() {

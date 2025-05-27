@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaSignOutAlt } from "react-icons/fa";
-import { signOutUser } from "./slices/authSlice";
+import { signOutUser } from "../../slices/authSlice";
 
 function Header() {
   const dispatch = useDispatch();
