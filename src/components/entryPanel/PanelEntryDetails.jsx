@@ -9,6 +9,10 @@ function PanelEntryDetails({ entry }) {
     year: "2-digit",
     day: "numeric",
   });
+
+  // Check if image_url exists and is not an empty string
+  const hasImage = entry.image_url && entry.image_url !== "";
+
   return (
     <>
       <h2 className="text-4xl font-bold mb-4 flex flex-col gap-4 break-words">
@@ -31,6 +35,22 @@ function PanelEntryDetails({ entry }) {
       <div className="max-w-none text-lg leading-relaxed mb-6">
         <p className="break-words indie-flower text-xl">{entry.content}</p>
       </div>
+      {/* Conditionally render image if available, before content */}
+      {hasImage && (
+        <div className="mb-6 rounded-md p-1">
+          {" "}
+          {/* Added border and padding for visual separation */}
+          <div className="max-w-lg mx-auto max-h-64 overflow-hidden  flex items-center justify-center">
+            {" "}
+            {/* Set max-height for the container */}
+            <img
+              src={entry.image_url}
+              alt={entry.title || "Journal Entry Image"}
+              className="max-w-lg max-h-64 object-contain rounded-xl" // Use object-contain to show the entire image
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

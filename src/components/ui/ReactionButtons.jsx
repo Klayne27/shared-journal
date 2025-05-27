@@ -4,6 +4,7 @@ import {
   useDeleteReactionMutation,
   useGetReactionsForEntryQuery,
 } from "../../api/journalApi"
+import toast from "react-hot-toast";
 
 function ReactionButtons({entry}) {
   const { user } = useSelector((state) => state.auth);
@@ -39,7 +40,7 @@ function ReactionButtons({entry}) {
         await refetch();
       } catch (error) {
         console.error("Failed to delete reaction:", error);
-        alert("Failed to remove reaction.");
+        toast.error("Failed to remove reaction.")
       }
     } else {
       try {
@@ -51,7 +52,7 @@ function ReactionButtons({entry}) {
         }).unwrap();
       } catch (error) {
         console.error("Failed to add reaction:", error);
-        alert("Failed to add reaction.");
+        toast.error("Failed to add reaction.")
       }
     }
   };
