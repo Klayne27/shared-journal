@@ -11,8 +11,6 @@ function JournalEntryForm() {
   const { content, setContent, title, setTitle, onFormOpen } = useForm();
   const { user } = useSelector((state) => state.auth);
 
-  
-
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [activeInputRef, setActiveInputRef] = useState(null);
 

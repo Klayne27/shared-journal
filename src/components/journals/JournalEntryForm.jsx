@@ -9,13 +9,12 @@ import { useForm } from "../../contexts/FormProvider";
 import { RiImageAddFill } from "react-icons/ri";
 
 function JournalEntryForm() {
-  const { onFormOpen, content, setContent, title, setTitle } = useForm(); // Changed onFormOpen to onFormOpen for clarity here
+  const { onFormOpen, content, setContent, title, setTitle } = useForm();
   const { user } = useSelector((state) => state.auth);
 
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [activeInputRef, setActiveInputRef] = useState(null);
 
-  // NEW: State for image file and preview
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   
@@ -23,9 +22,8 @@ function JournalEntryForm() {
   const contentTextAreaRef = useRef(null);
   const emojiPickerRef = useRef(null);
   const titleInputRef = useRef(null);
-  const formRef = useRef(null); // This seems to be the form itself, not its container
+  const formRef = useRef(null);
 
-  // Destructure isLoading from the mutation hook to disable buttons during async operations
   const [addJournalEntry, { isLoading }] = useAddJournalEntryMutation();
 
   const handleCustomButtonClick = () => {
@@ -34,29 +32,27 @@ function JournalEntryForm() {
     }
   };
 
-  // NEW: Handle file selection
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      // Optional: Add file size and type validation
       const MAX_FILE_SIZE_MB = 5;
       if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
         toast.error(`Image size must be less than ${MAX_FILE_SIZE_MB}MB.`);
         setImageFile(null);
         setImagePreview(null);
-        e.target.value = null; // Clear the file input
+        e.target.value = null;
         return;
       }
       if (!file.type.startsWith("image/")) {
         toast.error("Only image files are allowed.");
         setImageFile(null);
         setImagePreview(null);
-        e.target.value = null; // Clear the file input
+        e.target.value = null;
         return;
       }
 
       setImageFile(file);
-      setImagePreview(URL.createObjectURL(file)); // Create a URL for preview
+      setImagePreview(URL.createObjectURL(file));
     } else {
       setImageFile(null);
       setImagePreview(null);
@@ -85,7 +81,7 @@ function JournalEntryForm() {
           file: imageFile,
           user_id: user.id,
           user_email: user.email
-        }).unwrap(); // Use .unwrap() to propagate errors
+        }).unwrap();
         uploadedImageUrl = publicUrl;
         toast.success("Image uploaded!", { id: "uploadingImage" });
       } catch (uploadError) {
@@ -93,7 +89,7 @@ function JournalEntryForm() {
         toast.error(`Image upload failed: ${uploadError.message || "Unknown error"}`, {
           id: "uploadingImage",
         });
-        return; // Stop submission if image upload fails
+        return;
       }
     }
 
@@ -104,18 +100,18 @@ function JournalEntryForm() {
         entryData: {
           title,
           content,
-          user_id: user.id, // Ensure this matches your DB column name (user_id, not userId)
+          user_id: user.id,
           user_email: user.email,
-          image_url: uploadedImageUrl, // Pass the uploaded image URL
+          image_url: uploadedImageUrl,
         },
       }).unwrap();
 
       toast.success("Entry successfully added!", { id: "addEntry" });
       setTitle("");
       setContent("");
-      setImageFile(null); // Clear file state
-      setImagePreview(null); // Clear preview
-      onFormOpen(); // Close the form after successful submission
+      setImageFile(null);
+      setImagePreview(null);
+      onFormOpen();
     } catch (error) {
       console.error("Failed to add entry:", error);
       toast.error(`Failed to add entry: ${error.message || "Unknown error"}`);
@@ -178,7 +174,7 @@ function JournalEntryForm() {
       >
         <IoIosCloseCircle
           className="absolute left-4 top-4 h-8 w-8 cursor-pointer text-text-dark hover:text-text-muted hover:scale-110 duration-200"
-          onClick={onFormOpen} // Changed to onFormOpen
+          onClick={onFormOpen}
         />
         <input
           placeholder="Title"
@@ -188,7 +184,7 @@ function JournalEntryForm() {
           onChange={(e) => setTitle(e.target.value)}
           onFocus={() => setActiveInputRef(titleInputRef)}
           ref={titleInputRef}
-          disabled={isLoading} // Disable input while loading
+          disabled={isLoading}
         />
         <textarea
           placeholder="Share your thoughts, dreams, or today's happenings..."
@@ -198,10 +194,9 @@ function JournalEntryForm() {
           onKeyDown={handleTextAreaKeyDown}
           onFocus={() => setActiveInputRef(contentTextAreaRef)}
           ref={contentTextAreaRef}
-          disabled={isLoading} // Disable textarea while loading
+          disabled={isLoading}
         />
 
-        {/* NEW: Image Upload Section */}
         {imagePreview && (
           <div className=" w-64 h-48 overflow-hidden ml-14 mb-5">
             <img
@@ -212,31 +207,25 @@ function JournalEntryForm() {
           </div>
         )}
 
-        {/* Move the custom image upload button here, next to the title/close button area */}
         <div className="absolute top-3 right-3">
-          {" "}
-          {/* Position top-right */}
-          {/* Hidden file input */}
           <input
             type="file"
             id="image-upload"
             accept="image/*"
             onChange={handleFileChange}
             disabled={isLoading}
-            ref={fileInputRef} // Assign ref
-            className="hidden" // HIDE THE DEFAULT INPUT
+            ref={fileInputRef}
+            className="hidden"
           />
-          {/* Custom button to trigger file input */}
           <button
-            type="button" // Important: type="button" to prevent form submission
+            type="button"
             onClick={handleCustomButtonClick}
             disabled={isLoading}
             className="p-5.5 cursor-pointer rounded-xl bg-bg-inner-card text-text-muted hover:bg-accent-blue-hover hover:text-text-dark transition duration-150 hover:scale-105 active:scale-95"
           >
-            <RiImageAddFill size={30} /> {/* Image icon */}
+            <RiImageAddFill size={30} /> 
           </button>
         </div>
-        {/* END NEW: Image Upload Section */}
 
         <div className="border-t flex justify-between p-3 px-3.5 items-center border-border relative z-10">
           <div className="relative">
@@ -245,7 +234,7 @@ function JournalEntryForm() {
               onClick={handleEmojiButtonClick}
               className="text-2xl cursor-pointer hover:scale-110 transition-transform duration-150 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               aria-label="Toggle emoji picker"
-              disabled={isLoading} // Disable while loading
+              disabled={isLoading}
             >
               😊
             </button>
@@ -254,8 +243,6 @@ function JournalEntryForm() {
                 className="absolute z-50 bottom-full left-0 mb-2"
                 ref={emojiPickerRef}
               >
-                {" "}
-                {/* Adjusted positioning */}
                 <EmojiPicker onEmojiClick={onEmojiClick} />
               </span>
             )}
@@ -263,7 +250,7 @@ function JournalEntryForm() {
           <button
             className="px-3.5 py-1 focus:outline-none focus:ring-3 focus:ring-blue-300 focus:ring-offset-1 focus:border-blue-300 hover:scale-105 duration-150 active:scale-95 hover:shadow-md border border-border-pink rounded-full flex items-center gap-3 text-lg font-bold cursor-pointer hover:bg-accent-pink-hover bg-accent-pink-primary disabled:opacity-50 disabled:cursor-not-allowed"
             type="submit"
-            disabled={isLoading} // Disable button while loading
+            disabled={isLoading} 
           >
             <span>
               <IoChatbubbleSharp />

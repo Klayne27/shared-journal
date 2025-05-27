@@ -7,10 +7,8 @@ export const journalApi = createApi({
   baseQuery: fakeBaseQuery(),
   tagTypes: ["Entries", "Reactions", "Comments", "Bookmarks", "Profiles"],
   endpoints: (builder) => ({
-    // MODIFIED: getJournalEntries - Removed pagination logic
     getJournalEntries: builder.query({
       queryFn: async (searchQuery = "") => {
-        // Only takes searchQuery now
         try {
           let query = supabase
             .from("journal_entries")
@@ -21,7 +19,7 @@ export const journalApi = createApi({
             query = query.ilike("title", `%${searchQuery}%`);
           }
 
-          const { data, error } = await query; // No .range() or .limit()
+          const { data, error } = await query;
 
           if (error) {
             console.error("Error fetching journal entries:", error);
@@ -33,14 +31,13 @@ export const journalApi = createApi({
             author_name: entry.profiles?.username || "Anonymous",
           }));
 
-          // No hasMore logic needed without pagination
           return { data: entriesWithAuthor };
+
         } catch (error) {
           console.error("Error in getJournalEntries queryFn:", error.message);
           return { error: error.message };
         }
       },
-      // MODIFIED: providesTags - Use "Entry" and simplify for no pagination
       providesTags: (result, error, searchQuery) =>
         result
           ? [
@@ -52,24 +49,20 @@ export const journalApi = createApi({
               { type: "Entry", id: "LIST" },
               { type: "Entry", id: `LIST-${searchQuery}` },
             ],
-      // REMOVED: serializeQueryArgs, merge, forceRefetch are not needed without pagination
     }),
-
-    // MODIFIED: addJournalEntry mutation to handle image upload and entry creation
     addJournalEntry: builder.mutation({
       async queryFn(payload) {
         try {
           if (payload.type === "uploadImage") {
-            // Logic for uploading an image to Supabase Storage
             const { file, userId } = payload;
             const fileExtension = file.name.split(".").pop();
-            const fileName = `${userId}/${uuidv4()}.${fileExtension}`; // Unique filename with user ID folder
+            const fileName = `${userId}/${uuidv4()}.${fileExtension}`;
 
             const { error: uploadError } = await supabase.storage
-              .from("journal-images") // Make sure this is your bucket name!
+              .from("journal-images")
               .upload(fileName, file, {
-                cacheControl: "3600", // Cache for 1 hour
-                upsert: false, // Don't overwrite if file exists (set to true if you want to allow overwrite)
+                cacheControl: "3600",
+                upsert: false,
               });
 
             if (uploadError) {
@@ -77,7 +70,6 @@ export const journalApi = createApi({
               throw uploadError;
             }
 
-            // Get the public URL for the uploaded file
             const { data: publicUrlData } = supabase.storage
               .from("journal-images")
               .getPublicUrl(fileName);
@@ -88,8 +80,7 @@ export const journalApi = createApi({
 
             return { data: { publicUrl: publicUrlData.publicUrl } };
           } else if (payload.type === "addEntry") {
-            // Logic for adding the journal entry with or without an image URL
-            const { entryData } = payload; // entryData should contain { title, content, user_id, image_url }
+            const { entryData } = payload;
 
             const { data, error } = await supabase
               .from("journal_entries")
@@ -98,19 +89,17 @@ export const journalApi = createApi({
                   content: entryData.content,
                   title: entryData.title,
                   user_id: entryData.user_id,
-                  user_email: entryData.user_email, // This column likely doesn't exist or is not needed in journal_entries
-                  image_url: entryData.image_url || null, // Ensure image_url is included, or null if not provided
+                  user_email: entryData.user_email,
+                  image_url: entryData.image_url || null,
                 },
               ])
               .select(`id,created_at,title,content,user_id,user_email,image_url,profiles(username)`) // Select the new image_url and profile
-              .single(); // Use single() to get a single object back
+              .single();
 
             if (error) {
               console.error("Supabase database insert error for journal entry:", error);
               throw error;
             }
-
-            // Transform the data to include author_name for consistency with getJournalEntries
             const newEntry = {
               ...data,
               author_name: data.profiles?.username || "Anonymous",
@@ -122,15 +111,12 @@ export const journalApi = createApi({
           }
         } catch (error) {
           console.error("Error in addJournalEntry mutation:", error);
-          // Return an error object that RTK Query understands
           return { error: { message: error.message || "An unknown error occurred." } };
         }
       },
-      // Invalidates the 'LIST' tag to refetch the journal entries after adding/uploading
       invalidatesTags: (result, error, payload) => {
-        // Invalidate the specific LIST based on the search query
         const searchQuery =
-          payload.type === "addEntry" ? payload.entryData?.searchQuery || "" : ""; // You might need to adjust how searchQuery is inferred or passed
+          payload.type === "addEntry" ? payload.entryData?.searchQuery || "" : "";
         return [
           { type: "Entry", id: "LIST" },
           { type: "Entry", id: `LIST-${searchQuery}` },
