@@ -15,15 +15,23 @@ import MeetupPlansPage from "./MeetupPlansPage";
 
 function App() {
   const dispatch = useDispatch();
-  const { isAuthenticated, loading: authLoading } = useSelector((state) => state.auth);
-  
-  useEffect(() => {
-    dispatch(getSession());
+  const {
+    isAuthenticated,
+    loading: authLoading,
+    didInitialAuthCheck,
+  } = useSelector((state) => state.auth);
 
+  useEffect(() => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      dispatch(setUser(session?.user ?? null));
+      if (event === "SIGNED_OUT") {
+        dispatch(setUser(null));
+      } else if (session) {
+        dispatch(getSession());
+      } else {
+        dispatch(setUser(null));
+      }
     });
 
     return () => {
@@ -31,10 +39,10 @@ function App() {
     };
   }, [dispatch]);
 
-  if (authLoading && !isAuthenticated) {
+  if (!didInitialAuthCheck && authLoading) {
     return (
       <div className="flex justify-center items-center h-screen bg-gradient-to-tr from-accent-pink-primary to-bg-dark">
-        <p>Loading...</p>
+        <p>Loading app...</p>
       </div>
     );
   }
@@ -53,7 +61,7 @@ function App() {
           <Route path="/" element={<HomeJournal />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/bookmarks" element={<Bookmarks />} />
-          <Route path='/date-plans' element={<MeetupPlansPage />} />
+          <Route path="/date-plans" element={<MeetupPlansPage />} />
         </Route>
         <Route
           path="/login"
