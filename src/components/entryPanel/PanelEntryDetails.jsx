@@ -12,6 +12,8 @@ function PanelEntryDetails({ entry }) {
     day: "numeric",
   });
 
+  console.log(user);
+
   // Check if image_url exists and is not an empty string
   const hasImage = entry.image_url && entry.image_url !== "";
 
@@ -34,7 +36,7 @@ function PanelEntryDetails({ entry }) {
           <img
             src={entry.profiles.avatar_url}
             alt={`${entry.profiles.username}'s avatar`}
-            className="w-11 h-11 rounded-full object-cover inline-flex mr-5"
+            className="w-11 h-11 rounded-full object-cover inline-flex"
           />
         ) : (
           <div className="w-11 h-11 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 text-sm font-bold">
@@ -42,7 +44,7 @@ function PanelEntryDetails({ entry }) {
           </div>
         )}
         <div>
-          <span className="text-lg font-bold">{user.profile?.username} </span>
+          <span className="text-lg font-bold mr-2">{entry.author_name}</span>
           <span className="text-text-dark font-semibold">{formattedDate}</span>
           <div className="max-w-none text-lg text-text-dark leading-relaxed mb-6">
             <p className="break-words indie-flower text-xl">{entry.content}</p>

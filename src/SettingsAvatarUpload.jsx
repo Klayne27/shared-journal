@@ -1,4 +1,3 @@
-// src/components/settings/SettingsAvatarUpload.js (New File)
 import { useState, useEffect, useCallback } from "react";
 
 import toast from "react-hot-toast";
@@ -17,25 +16,20 @@ const SettingsAvatarUpload = () => {
 
   const [updateAvatarMutation] = useUpdateProfileAvatarMutation();
 
-  // Update local state if user's avatar_url changes from Redux
   useEffect(() => {
     setAvatarUrl(user?.profile?.avatar_url || null);
   }, [user?.profile?.avatar_url]);
 
-  // Helper function to extract file path from URL
   const getFilePathFromUrl = useCallback((url) => {
     if (!url) return null;
     try {
       const urlObject = new URL(url);
-      // Supabase public URL format: .../storage/v1/object/public/<bucket_name>/<path_in_bucket>
-      // We need the <path_in_bucket> part.
-      // Assuming bucket name is 'avatars' and path is 'user_id/filename.ext'
       const pathSegments = urlObject.pathname.split("/");
-      // The last part is filename, second to last is user_id folder
+
       if (pathSegments.length >= 2) {
         const fileName = pathSegments[pathSegments.length - 1];
         const userFolder = pathSegments[pathSegments.length - 2];
-        return `${userFolder}/${fileName}`; // Returns 'user_id/filename.ext'
+        return `${userFolder}/${fileName}`;
       }
       return null;
     } catch (e) {
@@ -49,7 +43,6 @@ const SettingsAvatarUpload = () => {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      // 2MB limit
       toast.error("Avatar image must be less than 2MB.");
       return;
     }
@@ -61,36 +54,31 @@ const SettingsAvatarUpload = () => {
       const oldAvatarPath = getFilePathFromUrl(user.profile?.avatar_url);
 
       const fileExt = file.name.split(".").pop();
-      // NEW: Use a timestamp in the filename for uniqueness
       const fileName = `avatar_${Date.now()}.${fileExt}`;
-      const filePath = `${user.id}/${fileName}`; // Store in user-specific folder in 'avatars' bucket
+      const filePath = `${user.id}/${fileName}`;
 
-      // 1. Upload new file to Supabase Storage
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from("avatars")
         .upload(filePath, file, {
           cacheControl: "3600",
-          upsert: true, // This will ensure overwriting if the exact filename is used (though now it's unique)
+          upsert: true, 
         });
 
       if (uploadError) {
         throw uploadError;
       }
 
-      // 2. Get the public URL of the newly uploaded file
       const { data: publicUrlData } = supabase.storage
         .from("avatars")
         .getPublicUrl(uploadData.path);
 
       const newAvatarUrl = publicUrlData.publicUrl;
 
-      // 3. Update user's profile in the database via RTK Query
       const updatedProfile = await updateAvatarMutation({
         userId: user.id,
         avatar_url: newAvatarUrl,
       }).unwrap();
 
-      // 4. Update Redux state with the new avatar_url
       const updatedUser = {
         ...user,
         profile: {
@@ -100,20 +88,17 @@ const SettingsAvatarUpload = () => {
       };
       dispatch(setUser(updatedUser));
 
-      setAvatarUrl(newAvatarUrl); // Update local state for immediate preview
+      setAvatarUrl(newAvatarUrl);
       toast.dismiss();
       toast.success("Avatar updated successfully!");
 
-      // 5. Optional: Delete the old avatar file from storage
       if (oldAvatarPath && oldAvatarPath !== filePath) {
-        // Ensure it's not the same file or already null
         const { error: deleteOldError } = await supabase.storage
           .from("avatars")
           .remove([oldAvatarPath]);
 
         if (deleteOldError) {
           console.warn("Could not delete old avatar file:", deleteOldError.message);
-          // Don't throw, as the main upload succeeded
         }
       }
     } catch (error) {
@@ -144,13 +129,11 @@ const SettingsAvatarUpload = () => {
         }
       }
 
-      // Update user's profile in the database by setting avatar_url to null
       const updatedProfile = await updateAvatarMutation({
         userId: user.id,
         avatar_url: null,
       }).unwrap();
 
-      // Update Redux state
       const updatedUser = {
         ...user,
         profile: {
@@ -160,7 +143,7 @@ const SettingsAvatarUpload = () => {
       };
       dispatch(setUser(updatedUser));
 
-      setAvatarUrl(null); // Update local state
+      setAvatarUrl(null);
       toast.dismiss();
       toast.success("Avatar removed successfully!");
     } catch (error) {
