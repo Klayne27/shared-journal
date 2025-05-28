@@ -13,7 +13,6 @@ import { v4 as uuidv4 } from "uuid";
 function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
   const { user } = useSelector((state) => state.auth);
   const fileInputRef = useRef(null);
-  const modalContentRef = useRef(null);
 
   const [addMeetupPlan, { isLoading: isAdding }] = useAddMeetupPlanMutation();
   const [updateMeetupPlan, { isLoading: isUpdating }] = useUpdateMeetupPlanMutation();
@@ -125,14 +124,12 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
     let finalImageUrl = localPlan.image_url;
 
     if (imageFile) {
-      toast.loading("Uploading image...", { id: "uploadMeetupImage" });
       try {
         const { publicUrl } = await uploadMeetupImage({
           file: imageFile,
           planId: isEditMode ? initialPlanData.id : uuidv4(),
         }).unwrap();
         finalImageUrl = publicUrl;
-        toast.success("Image uploaded!", { id: "uploadMeetupImage" });
       } catch (uploadError) {
         console.error("Meetup image upload failed:", uploadError);
         toast.error(`Image upload failed: ${uploadError.message || "Unknown error"}`, {
@@ -165,25 +162,6 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
     }
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        isOpen &&
-        modalContentRef.current &&
-        !modalContentRef.current.contains(event.target)
-      ) {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -192,18 +170,15 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
     { key: "what_we_do", label: "What We'll Do" },
     { key: "what_we_eat", label: "What We'll Eat" },
     { key: "things_to_see", label: "Things to See" },
-    { key: "mood_vibe", label: "Mood/Vibe (e.g., Cozy, Adventurous)" },
+    { key: "mood_vibe", label: "Mood/Vibe" },
     { key: "notes", label: "Additional Notes" },
   ];
 
   return (
     <div
-      onClick={onClose}
       className="fixed inset-0 flex bg-black/70 items-center justify-center z-50 p-4"
     >
       <div
-        ref={modalContentRef}
-        onClick={(e) => e.stopPropagation()}
         className="bg-pink-100 rounded-xl shadow-2xl border border-border max-w-2xl w-full max-h-[90vh] overflow-y-auto relative p-8"
       >
         <button
@@ -290,10 +265,10 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
                 />
                 <button
                   onClick={handleClearImage}
-                  className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 text-sm hover:bg-red-600 transition-colors"
+                  className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 text-sm hover:bg-red-700  hover:scale-110 transition duration-200 active:scale-90 cursor-pointer"
                   aria-label="Clear image"
                 >
-                  <IoCloseCircle size={20} />
+                  <IoCloseCircle size={15} />
                 </button>
               </div>
             )}
