@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useState, useEffect } from "react";
 import { supabase } from "../api/supabase";
 import { setUser } from "../slices/authSlice";
+import SettingsAvatarUpload from "../SettingsAvatarUpload";
 
 function Settings() {
   const { user } = useSelector((state) => state.auth);
@@ -101,6 +102,10 @@ function Settings() {
 
   return (
     <div className="p-8 w-[70vh] mx-auto bg-pink-100 rounded-xl shadow-md mt-6">
+        <h2 className="text-3xl font-bold text-gray-800 mb-4">Profile Settings</h2>
+      <section className="mb-6 p-6 bg-white rounded-xl shadow-inner">
+        <SettingsAvatarUpload /> {/* NEW: Add Avatar Upload Component */}
+      </section>
       <section className="mb-10 p-6 bg-white rounded-xl shadow-inner">
         <SettingsChangeName
           handleUpdateUsername={handleUpdateUsername}

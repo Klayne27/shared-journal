@@ -6,7 +6,6 @@ import persistStore from "redux-persist/es/persistStore";
 import { FLUSH, PAUSE, PERSIST, persistReducer, PURGE, REGISTER, REHYDRATE } from "redux-persist";
 import storage from 'redux-persist/lib/storage'; 
 
-
 const persistConfig = {
   key: "root", 
   version: 1, 

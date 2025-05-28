@@ -6,6 +6,7 @@ const initialState = {
   loading: false,
   error: null,
   isAuthenticated: false,
+  sessionLoaded: false,
   didInitialAuthCheck: false,
 };
 
@@ -80,17 +81,20 @@ const authSlice = createSlice({
       })
       .addCase(getSession.pending, (state) => {
         state.loading = true;
+        state.sessionLoaded = false; // Mark session as loaded
       })
       .addCase(getSession.fulfilled, (state, action) => {
         state.user = action.payload;
         state.isAuthenticated = !!action.payload;
         state.loading = false;
         state.didInitialAuthCheck = true;
+        state.sessionLoaded = true; // Mark session as loaded
       })
       .addCase(getSession.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
         state.didInitialAuthCheck = true;
+        state.sessionLoaded = true; // Mark session as loaded
       });
   },
 });
@@ -130,24 +134,57 @@ export const signOutUser = createAsyncThunk(
   }
 );
 
+// export const getSession = createAsyncThunk(
+//   "auth/getSession",
+//   async (_, { rejectWithValue }) => {
+//     try {
+//       const {
+//         data: { session },
+//         error,
+//       } = await supabase.auth.getSession();
+//       if (error) throw error;
+
+//       if (session) {
+//         const profile = await upsertUserProfile(session?.user?.id);
+
+//         return { ...session?.user, profile };
+//       }
+//       return null;
+//     } catch (error) {
+//       return rejectWithValue(error.message);
+//     }
+//   }
+// );
+
 export const getSession = createAsyncThunk(
   "auth/getSession",
   async (_, { rejectWithValue }) => {
     try {
       const {
         data: { session },
-        error,
+        error: sessionError,
       } = await supabase.auth.getSession();
-      if (error) throw error;
 
-      if (session) {
-        const profile = await upsertUserProfile(session?.user?.id);
+      if (sessionError) throw sessionError;
+      if (!session) return null; // No active session
 
-        return { ...session?.user, profile };
-      }
-      return null;
+      // Fetch profile data, making sure 'avatar_url' is included
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("id, username, avatar_url") // <-- ENSURE avatar_url IS SELECTED HERE
+        .eq("id", session.user.id)
+        .single();
+
+      if (profileError) throw profileError;
+
+      // Combine user and profile data
+      return {
+        ...session.user,
+        profile: profile,
+      };
     } catch (error) {
-      return rejectWithValue(error.message);
+      console.error("Error getting session:", error);
+      return rejectWithValue(error.message || "Failed to get session.");
     }
   }
 );

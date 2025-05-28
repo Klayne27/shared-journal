@@ -2,7 +2,7 @@ import { IoChatbubbleSharp } from "react-icons/io5";
 import { useSelector } from "react-redux";
 
 function PanelEntryDetails({ entry }) {
-  const {user} = useSelector(state => state.auth)
+  const { user } = useSelector((state) => state.auth);
   const createdAtDate = new Date(entry.created_at);
   const formattedDate = createdAtDate.toLocaleString(undefined, {
     hour: "2-digit",
@@ -24,19 +24,32 @@ function PanelEntryDetails({ entry }) {
         {entry.title}
       </h2>
       <div
-        className={`text-sm mb-4 ${
+        className={`text-sm mb-4 grid grid-cols-[1fr_11fr] ${
           entry.user_id === "44c8b849-aa86-4c04-a50b-110dacc71021"
             ? "text-blue-500"
             : "text-red-500"
         }`}
       >
-        <span className="text-lg font-bold">{user.profile?.username} </span>
-        <span className="text-text-dark font-semibold">{formattedDate}</span>
+        {entry.profiles?.avatar_url ? (
+          <img
+            src={entry.profiles.avatar_url}
+            alt={`${entry.profiles.username}'s avatar`}
+            className="w-11 h-11 rounded-full object-cover inline-flex mr-5"
+          />
+        ) : (
+          <div className="w-11 h-11 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 text-sm font-bold">
+            {entry.profiles?.username ? entry.profiles.username[0].toUpperCase() : "?"}
+          </div>
+        )}
+        <div>
+          <span className="text-lg font-bold">{user.profile?.username} </span>
+          <span className="text-text-dark font-semibold">{formattedDate}</span>
+          <div className="max-w-none text-lg text-text-dark leading-relaxed mb-6">
+            <p className="break-words indie-flower text-xl">{entry.content}</p>
+          </div>
+        </div>
       </div>
 
-      <div className="max-w-none text-lg leading-relaxed mb-6">
-        <p className="break-words indie-flower text-xl">{entry.content}</p>
-      </div>
       {/* Conditionally render image if available, before content */}
       {hasImage && (
         <div className="mb-6 rounded-md p-1">

@@ -47,7 +47,20 @@ function Header() {
           </h1>
         </div>
         <div className="flex gap-4 items-center mr-2.5">
-          <p>Hi, {user?.profile?.username}!</p>
+          <span className="font-semibold">Hi, {user?.profile?.username || user?.email}!</span>
+          <div className="flex items-center gap-2">
+            {user?.profile?.avatar_url ? (
+              <img
+                src={user?.profile.avatar_url}
+                alt="User Avatar"
+                className="w-9 h-9 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 text-sm font-bold">
+                {user?.profile?.username ? user?.profile.username[0].toUpperCase() : "?"}
+              </div>
+            )}
+          </div>
           <button
             className="gap-2 border-border-color cursor-pointer hover:scale-105 active:scale-95 transition duration-150 text-text-dark px-3 py-1 rounded-full bg-[#a2d2ff] hover:bg-[#86c5ff] flex items-center border border-border hover:shadow-md font-bold"
             onClick={handleSignOut}

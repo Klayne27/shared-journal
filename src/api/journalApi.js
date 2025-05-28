@@ -15,7 +15,7 @@ export const journalApi = createApi({
           let query = supabase
             .from("journal_entries")
             .select(
-              `id,created_at,title,content,user_id,user_email,image_url,profiles(username)`
+              `id,created_at,title,content,user_id,user_email,image_url,profiles(username, avatar_url)`
             )
             .order("created_at", { ascending: false });
 
@@ -97,7 +97,7 @@ export const journalApi = createApi({
                 },
               ])
               .select(
-                `id,created_at,title,content,user_id,user_email,image_url,profiles(username)`
+                `id,created_at,title,content,user_id,user_email,image_url,profiles(username, avatar_url)`
               ) // Select the new image_url and profile
               .single();
 
@@ -179,7 +179,7 @@ export const journalApi = createApi({
       queryFn: async (entryId) => {
         const { data, error } = await supabase
           .from("comments")
-          .select("*, profiles(username)")
+          .select("*, profiles(username, avatar_url)")
           .eq("entry_id", entryId)
           .order("created_at", { ascending: true });
         if (error) return { error };
@@ -242,7 +242,7 @@ export const journalApi = createApi({
 
         const { data, error } = await supabase
           .from("bookmarks")
-          .select(`entry_id(id,created_at,title,content,user_id,profiles(username))`)
+          .select(`entry_id(id,created_at,title,content,user_id,profiles(username, avatar_url))`)
           .eq("user_id", userId);
         if (error) return { error };
 
@@ -261,7 +261,7 @@ export const journalApi = createApi({
           .from("profiles")
           .update({ username: username })
           .eq("id", userId)
-          .select()
+          .select('username, avatar_url')
           .single();
 
         if (error) return { error };
@@ -470,6 +470,23 @@ export const journalApi = createApi({
         { type: "MeetupPlan", id: "LIST" },
       ],
     }),
+    // NEW: Mutation to update avatar_url in profiles table
+    updateProfileAvatar: builder.mutation({
+      queryFn: async ({ userId, avatar_url }) => { // Note: 'avatar_url' as column name
+        const { data, error } = await supabase
+          .from('profiles')
+          .update({ avatar_url: avatar_url })
+          .eq('id', userId)
+          .select('avatar_url') // Select only avatar_url as that's what's being updated
+          .single();
+
+        if (error) {
+          throw { status: error.code, data: error.message };
+        }
+        return { data };
+      },
+      invalidatesTags: [{ type: 'Profile', id: 'LIST' }],
+    }),
   }),
 });
 
@@ -491,4 +508,5 @@ export const {
   useDeleteMeetupPlanMutation,
   useUploadMeetupImageMutation,
   useUpdateMeetupPlanMutation,
+  useUpdateProfileAvatarMutation,
 } = journalApi;

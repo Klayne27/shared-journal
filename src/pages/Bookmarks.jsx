@@ -7,7 +7,7 @@ import JournalDetailPanel from "../components/entryPanel/JournalDetailPanel";
 import JournalEntryCard from "../components/journals/JournalEntryCard"
 
 function Bookmarks() {
-  const { user } = useSelector((state) => state.auth);
+  const { user, sessionLoaded } = useSelector((state) => state.auth);
   const [selectedEntry, setSelectedEntry] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const inputRef = useRef(null);
@@ -20,7 +20,7 @@ function Bookmarks() {
     isError,
     error,
   } = useGetBookmarkedEntriesQuery(userId, {
-    skip: !userId,
+    skip: !userId || !sessionLoaded,
   });
 
   const handleCardClick = (entry) => {
@@ -41,6 +41,7 @@ function Bookmarks() {
     entry.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+
   const journalFeedGridClasses = selectedEntry
     ? "grid-cols-1"
     : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
@@ -48,6 +49,14 @@ function Bookmarks() {
   const mainLayoutClasses = selectedEntry
     ? "grid grid-cols-1 lg:grid-cols-2 gap-4"
     : "grid grid-cols-1";
+
+    if (!sessionLoaded) {
+      return (
+        <div className="flex justify-center items-center h-screen-minus-header">
+          <p className="text-gray-600 text-lg">Loading session...</p>
+        </div>
+      );
+    }
 
   if (isLoading) {
     return (

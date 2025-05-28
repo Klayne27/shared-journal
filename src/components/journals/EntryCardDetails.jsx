@@ -25,6 +25,7 @@ function EntryCardDetails({
         </span>
       </p>
       <p className="font-bold text-2xl mb-2">{entry.title}</p>
+      
       {user?.id && (
         <button
           onClick={handleBookmarkToggle}
