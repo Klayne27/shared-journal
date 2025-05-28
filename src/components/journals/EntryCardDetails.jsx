@@ -3,7 +3,7 @@ import TimeAgo from "../../utils/TimeAgo";
 
 function EntryCardDetails({
   entry,
-  userId,
+  user,
   handleBookmarkToggle,
   isTogglingBookmark,
   isBookmarkedByCurrentUser,
@@ -25,7 +25,7 @@ function EntryCardDetails({
         </span>
       </p>
       <p className="font-bold text-2xl mb-2">{entry.title}</p>
-      {userId && (
+      {user?.id && (
         <button
           onClick={handleBookmarkToggle}
           disabled={isTogglingBookmark}

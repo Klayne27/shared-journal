@@ -44,10 +44,10 @@ function JournalEntryCard({ entry, onClick, isSelected }) {
       `}
       onClick={onClick}
     >
-      
+
       <EntryCardDetails
         entry={entry}
-        userId={user?.id}
+        user={user}
         handleBookmarkToggle={handleBookmarkToggle}
         isTogglingBookmark={isTogglingBookmark}
         isBookmarkedByCurrentUser={isBookmarkedByCurrentUser}

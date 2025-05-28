@@ -1,6 +1,8 @@
 import { IoIosCloseCircle } from "react-icons/io";
+import { useSelector } from "react-redux";
 
-function PanelCommentSection({ isLoadingComments, comments, handleDeleteComment, user }) {
+function PanelCommentSection({ isLoadingComments, comments, handleDeleteComment }) {
+  const {user}  = useSelector(state => state.auth)
   return (
     <>
       {isLoadingComments ? (

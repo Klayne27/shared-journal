@@ -1,6 +1,8 @@
 import { IoChatbubbleSharp } from "react-icons/io5";
+import { useSelector } from "react-redux";
 
 function PanelEntryDetails({ entry }) {
+  const {user} = useSelector(state => state.auth)
   const createdAtDate = new Date(entry.created_at);
   const formattedDate = createdAtDate.toLocaleString(undefined, {
     hour: "2-digit",
@@ -28,7 +30,7 @@ function PanelEntryDetails({ entry }) {
             : "text-red-500"
         }`}
       >
-        <span className="text-lg font-bold">{entry.author_name} </span>
+        <span className="text-lg font-bold">{user.profile?.username} </span>
         <span className="text-text-dark font-semibold">{formattedDate}</span>
       </div>
 

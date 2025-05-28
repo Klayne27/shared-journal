@@ -100,7 +100,7 @@ function Settings() {
   }
 
   return (
-    <div className=" p-8 w-[70vh] mx-auto bg-pink-100 rounded-xl shadow-md mt-6">
+    <div className="p-8 w-[70vh] mx-auto bg-pink-100 rounded-xl shadow-md mt-6">
       <section className="mb-10 p-6 bg-white rounded-xl shadow-inner">
         <SettingsChangeName
           handleUpdateUsername={handleUpdateUsername}

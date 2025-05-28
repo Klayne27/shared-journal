@@ -11,11 +11,12 @@ import Settings from "./pages/Settings";
 import LoginPage from "./pages/LoginPage";
 import Bookmarks from "./pages/Bookmarks";
 import ProtectedRoute from "./components/common/ProtectedRoute"
+import MeetupPlansPage from "./MeetupPlansPage";
 
 function App() {
   const dispatch = useDispatch();
   const { isAuthenticated, loading: authLoading } = useSelector((state) => state.auth);
-
+  
   useEffect(() => {
     dispatch(getSession());
 
@@ -52,6 +53,7 @@ function App() {
           <Route path="/" element={<HomeJournal />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/bookmarks" element={<Bookmarks />} />
+          <Route path='/meetup-planner' element={<MeetupPlansPage />} />
         </Route>
         <Route
           path="/login"

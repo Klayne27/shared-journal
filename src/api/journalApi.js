@@ -2,17 +2,21 @@ import { createApi, fakeBaseQuery } from "@reduxjs/toolkit/query/react";
 import { supabase } from "./supabase";
 import { v4 as uuidv4 } from "uuid";
 
+const SHARED_MEETUP_GROUP_ID = "a3f04301-d3c0-4ea0-be75-41386dcd9d9b";
+
 export const journalApi = createApi({
   reducerPath: "journalPath",
   baseQuery: fakeBaseQuery(),
-  tagTypes: ["Entries", "Reactions", "Comments", "Bookmarks", "Profiles"],
+  tagTypes: ["Entries", "Reactions", "Comments", "Bookmarks", "Profiles", "MeetupPlan"],
   endpoints: (builder) => ({
     getJournalEntries: builder.query({
       queryFn: async (searchQuery = "") => {
         try {
           let query = supabase
             .from("journal_entries")
-            .select(`id,created_at,title,content,user_id,user_email,image_url,profiles(username)`) // Still selecting image_url
+            .select(
+              `id,created_at,title,content,user_id,user_email,image_url,profiles(username)`
+            ) // Still selecting image_url
             .order("created_at", { ascending: false });
 
           if (searchQuery) {
@@ -32,7 +36,6 @@ export const journalApi = createApi({
           }));
 
           return { data: entriesWithAuthor };
-
         } catch (error) {
           console.error("Error in getJournalEntries queryFn:", error.message);
           return { error: error.message };
@@ -42,12 +45,12 @@ export const journalApi = createApi({
         result
           ? [
               ...result.map(({ id }) => ({ type: "Entry", id })),
-              { type: "Entry", id: "LIST" },
-              { type: "Entry", id: `LIST-${searchQuery}` },
+              { type: "Entries", id: "LIST" },
+              { type: "Entries", id: `LIST-${searchQuery}` },
             ]
           : [
-              { type: "Entry", id: "LIST" },
-              { type: "Entry", id: `LIST-${searchQuery}` },
+              { type: "Entries", id: "LIST" },
+              { type: "Entries", id: `LIST-${searchQuery}` },
             ],
     }),
     addJournalEntry: builder.mutation({
@@ -93,7 +96,9 @@ export const journalApi = createApi({
                   image_url: entryData.image_url || null,
                 },
               ])
-              .select(`id,created_at,title,content,user_id,user_email,image_url,profiles(username)`) // Select the new image_url and profile
+              .select(
+                `id,created_at,title,content,user_id,user_email,image_url,profiles(username)`
+              ) // Select the new image_url and profile
               .single();
 
             if (error) {
@@ -118,8 +123,8 @@ export const journalApi = createApi({
         const searchQuery =
           payload.type === "addEntry" ? payload.entryData?.searchQuery || "" : "";
         return [
-          { type: "Entry", id: "LIST" },
-          { type: "Entry", id: `LIST-${searchQuery}` },
+          { type: "Entries", id: "LIST" },
+          { type: "Entries", id: `LIST-${searchQuery}` },
         ];
       },
     }),
@@ -269,6 +274,202 @@ export const journalApi = createApi({
         "Bookmarks",
       ],
     }),
+    // Query to get ALL meetup plans for the shared group
+    getMeetupPlans: builder.query({
+      queryFn: async (userId) => {
+        // userId is used for auth, not filtering plans
+        if (!userId) {
+          return { data: [] }; // No plans if not logged in
+        }
+        try {
+          // Fetch all plans belonging to the SHARED_MEETUP_GROUP_ID
+          const { data, error } = await supabase
+            .from("meetup_planners") // Table name changed to plural
+            .select("*, profiles(username)")
+            .eq("group_id", SHARED_MEETUP_GROUP_ID) // Filter by group ID
+            .order("created_at", { ascending: false }); // Order by creation date
+
+          if (error) {
+            console.error("Error fetching meetup plans:", error);
+            return { error };
+          }
+
+          const entriesWithAuthor = data.map((entry) => ({
+            ...entry,
+            author_name: entry.profiles?.username || "Anonymous",
+          }));
+
+          return { data: entriesWithAuthor };
+        } catch (error) {
+          console.error("Error in getMeetupPlans queryFn:", error.message);
+          return { error: error.message };
+        }
+      },
+      providesTags: (result) =>
+        result
+          ? [
+              ...result.map(({ id }) => ({ type: "MeetupPlan", id })),
+              { type: "MeetupPlan", id: "LIST" },
+            ]
+          : [{ type: "MeetupPlan", id: "LIST" }],
+    }),
+
+    // Query to get a single meetup plan by its ID (for editing)
+    getMeetupPlanById: builder.query({
+      queryFn: async (planId) => {
+        try {
+          const { data, error } = await supabase
+            .from("meetup_planners")
+            .select("*")
+            .eq("id", planId)
+            .maybeSingle(); // Use maybeSingle as it might not exist or be deleted
+
+          if (error) {
+            console.error("Error fetching single meetup plan:", error);
+            return { error };
+          }
+          return { data };
+        } catch (error) {
+          console.error("Error in getMeetupPlanById queryFn:", error.message);
+          return { error: error.message };
+        }
+      },
+      providesTags: (result, error, planId) => [{ type: "MeetupPlan", id: planId }],
+    }),
+
+    // Mutation to add a NEW meetup plan
+    addMeetupPlan: builder.mutation({
+      queryFn: async ({ planData, userId, authorName }) => {
+        try {
+          if (!userId) throw new Error("User ID is required to add a plan.");
+          if (!authorName) throw new Error("Author name is required.");
+
+          const { data, error } = await supabase
+            .from("meetup_planners")
+            .insert({
+              ...planData,
+              author_id: userId,
+              author_name: authorName,
+              group_id: SHARED_MEETUP_GROUP_ID, // Assign the shared group ID
+            })
+            .select("*")
+            .single();
+
+          if (error) {
+            console.error("Error adding meetup plan:", error);
+            return { error };
+          }
+          return { data };
+        } catch (error) {
+          console.error("Error in addMeetupPlan mutation:", error.message);
+          return { error: error.message };
+        }
+      },
+      invalidatesTags: [{ type: "MeetupPlan", id: "LIST" }], // Invalidate the list after adding
+    }),
+
+    // Mutation to update an existing meetup plan
+    updateMeetupPlan: builder.mutation({
+      queryFn: async ({ planId, planData }) => {
+        try {
+          if (!planId) throw new Error("Plan ID is required to update.");
+
+          const { data, error } = await supabase
+            .from("meetup_planners")
+            .update(planData) // Update specific fields
+            .eq("id", planId) // Target the plan by its ID
+            .select("*")
+            .single();
+
+          if (error) {
+            console.error("Error updating meetup plan:", error);
+            return { error };
+          }
+          return { data };
+        } catch (error) {
+          console.error("Error in updateMeetupPlan mutation:", error.message);
+          return { error: error.message };
+        }
+      },
+      invalidatesTags: (result, error, { planId }) => [
+        { type: "MeetupPlan", id: planId },
+        { type: "MeetupPlan", id: "LIST" },
+      ],
+    }),
+
+    // Mutation to delete a meetup plan
+    deleteMeetupPlan: builder.mutation({
+      queryFn: async (planId) => {
+        try {
+          if (!planId) throw new Error("Plan ID is required to delete.");
+
+          const { error } = await supabase.from("meetup_planners").delete().eq("id", planId);
+
+          if (error) {
+            console.error("Error deleting meetup plan:", error);
+            return { error };
+          }
+          return { data: planId }; // Return the deleted ID for optimistic updates if needed
+        } catch (error) {
+          console.error("Error in deleteMeetupPlan mutation:", error.message);
+          return { error: error.message };
+        }
+      },
+      invalidatesTags: (result, error, planId) => [
+        { type: "MeetupPlan", id: planId },
+        { type: "MeetupPlan", id: "LIST" },
+      ],
+    }),
+
+    // Mutation for image upload for a specific meetup plan
+    uploadMeetupImage: builder.mutation({
+      async queryFn(payload) {
+        try {
+          const { file, planId } = payload; // Now takes planId instead of userId
+          if (!planId) throw new Error("Plan ID is required for image upload.");
+
+          const fileExtension = file.name.split(".").pop();
+          // Store images under a path like: meetup-covers/SHARED_MEETUP_GROUP_ID/plan_id/
+          const folderPath = `${SHARED_MEETUP_GROUP_ID}/${planId}`;
+          const fileName = `${folderPath}/${uuidv4()}.${fileExtension}`;
+
+          const { data, error: uploadError } = await supabase.storage
+            .from("meetup-images")
+            .upload(fileName, file, {
+              cacheControl: "3600",
+              upsert: false, // If overwriting is needed, change to true
+            });
+
+          if (uploadError) {
+            console.error("Supabase Storage upload error for meetup image:", uploadError);
+            throw uploadError;
+          }
+
+          const { data: publicUrlData } = supabase.storage
+            .from("meetup-images")
+            .getPublicUrl(fileName);
+
+          if (!publicUrlData || !publicUrlData.publicUrl) {
+            throw new Error("Could not get public URL for uploaded meetup image.");
+          }
+
+          return { data: { publicUrl: publicUrlData.publicUrl } };
+        } catch (error) {
+          console.error("Error in uploadMeetupImage mutation:", error);
+          return {
+            error: {
+              message:
+                error.message || "An unknown error occurred during meetup image upload.",
+            },
+          };
+        }
+      },
+      // Invalidate the specific plan after image upload, and the list (if new image makes card change)
+      invalidatesTags: (result, error, { planId }) => [
+        { type: "MeetupPlan", id: planId },
+        { type: "MeetupPlan", id: "LIST" },
+      ],
+    }),
   }),
 });
 
@@ -284,4 +485,10 @@ export const {
   useGetBookmarkedEntriesQuery,
   useToggleBookmarkMutation,
   useUpdateProfileUsernameMutation,
+  useGetMeetupPlansQuery,
+  useGetMeetupPlanByIdQuery,
+  useAddMeetupPlanMutation,
+  useDeleteMeetupPlanMutation,
+  useUploadMeetupImageMutation,
+  useUpdateMeetupPlanMutation
 } = journalApi;

@@ -74,6 +74,7 @@ function JournalFeed({ searchQuery, onCardClick, selectedEntryId, gridClasses })
         </p>
       ) : (
         entriesWithBookmarkStatus.map((entry) => (
+          
           <JournalEntryCard
             key={entry.id}
             entry={entry}

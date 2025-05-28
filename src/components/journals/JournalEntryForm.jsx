@@ -240,7 +240,7 @@ function JournalEntryForm() {
             </button>
             {showEmojiPicker && (
               <span
-                className="absolute z-50 bottom-full left-0 mb-2"
+                className="absolute z-50"
                 ref={emojiPickerRef}
               >
                 <EmojiPicker onEmojiClick={onEmojiClick} />
