@@ -24,6 +24,8 @@ function MeetupPlanCard({ plan, onEdit, onDelete, isDeleting }) {
     day: "numeric",
   });
 
+  console.log(plan);
+
   const handleMouseMove = (e) => {
     if (cardRef.current) {
       const { rotateX, rotateY, translateY, translateX } = calculateTilt(
@@ -117,7 +119,9 @@ function MeetupPlanCard({ plan, onEdit, onDelete, isDeleting }) {
         {plan.dream_date && (
           <p>
             <span className="font-semibold">Date:</span>{" "}
-            <span className="font-bold text-blue-500">{new Date(plan.dream_date).toLocaleDateString()}</span>
+            <span className="font-bold text-blue-500">
+              {new Date(plan.dream_date).toLocaleDateString()}
+            </span>
           </p>
         )}
         {plan.where_we_go && (
@@ -133,6 +137,11 @@ function MeetupPlanCard({ plan, onEdit, onDelete, isDeleting }) {
         {plan.what_we_eat && (
           <p className="break-words">
             <span className="font-semibold">Eat:</span> {plan.what_we_eat}
+          </p>
+        )}
+        {plan.things_to_see && (
+          <p className="break-words">
+            <span className="font-semibold">See:</span> {plan.things_to_see}
           </p>
         )}
         {plan.mood_vibe && (
