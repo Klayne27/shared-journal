@@ -15,6 +15,7 @@ function Header() {
     navigate("/login", { replace: true });
   };
 
+
   const getHeaderTitle = () => {
     switch (location.pathname) {
       case "/bookmarks":

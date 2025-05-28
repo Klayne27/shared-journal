@@ -121,13 +121,19 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
       return;
     }
 
+    if (!localPlan.dream_date) {
+      toast.error("Dream date cannot be empty.");
+      return;
+    }
+
     let finalImageUrl = localPlan.image_url;
+    let newPlanIdForDb = isEditMode ? initialPlanData.id : uuidv4();
 
     if (imageFile) {
       try {
         const { publicUrl } = await uploadMeetupImage({
           file: imageFile,
-          planId: isEditMode ? initialPlanData.id : uuidv4(),
+          planId: newPlanIdForDb,
         }).unwrap();
         finalImageUrl = publicUrl;
       } catch (uploadError) {
@@ -144,14 +150,14 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
     try {
       if (isEditMode) {
         await updateMeetupPlan({
-          planId: initialPlanData.id,
+          planId: newPlanIdForDb,
           planData: { ...localPlan, image_url: finalImageUrl },
         }).unwrap();
       } else {
         await addMeetupPlan({
           planData: { ...localPlan, image_url: finalImageUrl },
           userId: user.id,
-          authorName: user.profile?.username,
+          authorName: user.profile?.username || user.email || "Guest User",
         }).unwrap();
       }
       toast.success(isEditMode ? "Plan updated!" : "Plan added!", { id: "savePlan" });

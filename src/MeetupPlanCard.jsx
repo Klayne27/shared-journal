@@ -117,7 +117,7 @@ function MeetupPlanCard({ plan, onEdit, onDelete, isDeleting }) {
         {plan.dream_date && (
           <p>
             <span className="font-semibold">Date:</span>{" "}
-            {new Date(plan.dream_date).toLocaleDateString()}
+            <span className="font-bold text-blue-500">{new Date(plan.dream_date).toLocaleDateString()}</span>
           </p>
         )}
         {plan.where_we_go && (

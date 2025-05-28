@@ -16,7 +16,7 @@ export const journalApi = createApi({
             .from("journal_entries")
             .select(
               `id,created_at,title,content,user_id,user_email,image_url,profiles(username)`
-            ) // Still selecting image_url
+            )
             .order("created_at", { ascending: false });
 
           if (searchQuery) {
@@ -490,5 +490,5 @@ export const {
   useAddMeetupPlanMutation,
   useDeleteMeetupPlanMutation,
   useUploadMeetupImageMutation,
-  useUpdateMeetupPlanMutation
+  useUpdateMeetupPlanMutation,
 } = journalApi;

@@ -6,6 +6,7 @@ const initialState = {
   loading: false,
   error: null,
   isAuthenticated: false,
+  didInitialAuthCheck: false,
 };
 
 async function upsertUserProfile(userId) {
@@ -25,7 +26,7 @@ async function upsertUserProfile(userId) {
     .upsert(
       {
         id: userId,
-        username: existingProfile.username,
+        username: existingProfile?.username,
       },
       { onConflict: "id" }
     )
@@ -46,6 +47,7 @@ const authSlice = createSlice({
     setUser(state, action) {
       state.user = action.payload;
       state.isAuthenticated = !!action.payload;
+      state.didInitialAuthCheck = true;
     },
     clearAuthError(state) {
       state.error = null;
@@ -61,17 +63,20 @@ const authSlice = createSlice({
         state.loading = false;
         state.user = action.payload;
         state.isAuthenticated = true;
+        state.didInitialAuthCheck = true;
       })
       .addCase(signInUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
         state.user = null;
         state.isAuthenticated = false;
+        state.didInitialAuthCheck = true;
       })
       .addCase(signOutUser.fulfilled, (state) => {
         state.loading = false;
         state.user = null;
         state.isAuthenticated = false;
+        state.didInitialAuthCheck = true;
       })
       .addCase(getSession.pending, (state) => {
         state.loading = true;
@@ -80,11 +85,13 @@ const authSlice = createSlice({
         state.user = action.payload;
         state.isAuthenticated = !!action.payload;
         state.loading = false;
+        state.didInitialAuthCheck = true;
       })
       .addCase(getSession.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      })
+        state.didInitialAuthCheck = true;
+      });
   },
 });
 
@@ -113,7 +120,6 @@ export const signInUser = createAsyncThunk(
 export const signOutUser = createAsyncThunk(
   "auth/signOutUser",
   async (_, { rejectWithValue }) => {
-
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
@@ -127,7 +133,6 @@ export const signOutUser = createAsyncThunk(
 export const getSession = createAsyncThunk(
   "auth/getSession",
   async (_, { rejectWithValue }) => {
-
     try {
       const {
         data: { session },
@@ -136,10 +141,9 @@ export const getSession = createAsyncThunk(
       if (error) throw error;
 
       if (session) {
+        const profile = await upsertUserProfile(session?.user?.id);
 
-        const profile = await upsertUserProfile(session.user.id);
-
-        return { ...session.user, profile };
+        return { ...session?.user, profile };
       }
       return null;
     } catch (error) {
