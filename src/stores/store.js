@@ -21,9 +21,6 @@ export const store = configureStore({
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      // IMPORTANT: Ignore these actions from serializableCheck.
-      // Redux-persist dispatches these, and they are not always serializable,
-      // but they are handled internally by redux-persist.
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
@@ -32,5 +29,4 @@ export const store = configureStore({
 
 setupListeners(store.dispatch);
 
-// 5. Export the persistor object (needed for PersistGate)
 export const persistor = persistStore(store);

@@ -24,8 +24,6 @@ function MeetupPlanCard({ plan, onEdit, onDelete, isDeleting }) {
     day: "numeric",
   });
 
-  console.log(plan);
-
   const handleMouseMove = (e) => {
     if (cardRef.current) {
       const { rotateX, rotateY, translateY, translateX } = calculateTilt(
@@ -125,32 +123,32 @@ function MeetupPlanCard({ plan, onEdit, onDelete, isDeleting }) {
           </p>
         )}
         {plan.where_we_go && (
-          <p className="break-words">
+          <p className="break-words border-b p-2">
             <span className="font-semibold">Go:</span> {plan.where_we_go}
           </p>
         )}
         {plan.what_we_do && (
-          <p className="break-words">
-            <span className="font-semibold">Do:</span> {plan.what_we_do}
+          <p className="break-words border-b p-2">
+            <span className="font-semibold ">Do:</span> {plan.what_we_do}
           </p>
         )}
         {plan.what_we_eat && (
-          <p className="break-words">
+          <p className="break-words border-b p-2">
             <span className="font-semibold">Eat:</span> {plan.what_we_eat}
           </p>
         )}
         {plan.things_to_see && (
-          <p className="break-words">
+          <p className="break-words border-b p-2">
             <span className="font-semibold">See:</span> {plan.things_to_see}
           </p>
         )}
         {plan.mood_vibe && (
-          <p className="break-words">
+          <p className="break-words border-b p-2">
             <span className="font-semibold">Vibe:</span> {plan.mood_vibe}
           </p>
         )}
         {plan.notes && (
-          <p className="break-words">
+          <p className="break-words p-3 ">
             <span className="font-semibold">Notes:</span> {plan.notes}
           </p>
         )}
