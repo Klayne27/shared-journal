@@ -88,7 +88,7 @@ function Sidebar() {
           </NavLink>
 
           <NavLink
-            to="/meetup-planner"
+            to="/date-plans"
             onClick={handleRefetch}
             className={({ isActive }) =>
               `${baseButtonClasses} ${hoverLinkClasses} ${

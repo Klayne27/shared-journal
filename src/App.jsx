@@ -74,7 +74,7 @@ function App() {
           <Route path="/" element={<HomeJournal />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/bookmarks" element={<Bookmarks />} />
-          <Route path='/meetup-planner' element={<MeetupPlansPage />} />
+          <Route path='/date-plans' element={<MeetupPlansPage />} />
         </Route>
         <Route
           path="/login"

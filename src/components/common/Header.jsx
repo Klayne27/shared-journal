@@ -22,6 +22,8 @@ function Header() {
         return "Bookmarks";
       case "/settings":
         return "Settings";
+      case "/date-plans":
+      return "Date Plans"
       case "/":
       default:
         return "Our Journal";
