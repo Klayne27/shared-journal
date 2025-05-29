@@ -2,15 +2,14 @@ import { useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { FaEdit, FaTrash } from "react-icons/fa";
 import { FaCalendarAlt } from "react-icons/fa";
-import { calculateTilt } from "./utils/calculateTilt";
+import { calculateTilt } from "../../utils/calculateTilt";
 
 function MeetupPlanCard({ plan, onEdit, onDelete, isDeleting }) {
   const { user } = useSelector((state) => state.auth);
-
-  const cardRef = useRef(null);
-
   const [transformStyle, setTransformStyle] = useState({});
   const [isHovered, setIsHovered] = useState(false);
+
+  const cardRef = useRef(null);
 
   const hasImage = plan.image_url && plan.image_url !== "";
   const isAuthor = user?.id === plan.author_id;

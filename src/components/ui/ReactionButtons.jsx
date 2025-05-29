@@ -71,7 +71,7 @@ function ReactionButtons({entry}) {
                 handleReactionToggle(emoji)
               }}
               className={`
-                      flex items-center gap-1 p-1 px-2 rounded-md  cursor-pointer
+                      flex items-center  p-1 px-2 rounded-md  cursor-pointer
                       ${
                         hasUserReactedWithType(emoji)
                           ? "bg-panel-blue-toggle text-black  hover:bg-[#72aee0]"
@@ -81,7 +81,7 @@ function ReactionButtons({entry}) {
                     `}
             >
               <span>{emoji}</span>
-              <span className="text-sm">{groupedReactions[emoji] || 0}</span>
+              <span className="text-sm">{groupedReactions[emoji] || ""}</span>
             </button>
           ))}
         </div>

@@ -1,10 +1,15 @@
 import { useDispatch } from "react-redux";
 import { journalApi } from "../../api/journalApi";
 import { NavLink } from "react-router-dom";
-import { BsFillJournalBookmarkFill } from "react-icons/bs";
-import { FaBookOpen, FaCalendarAlt } from "react-icons/fa";
+import {
+  FaBookOpen,
+  FaCalculator,
+  FaCalendarAlt,
+} from "react-icons/fa";
 import { FaBookBookmark } from "react-icons/fa6";
 import { IoMdSettings } from "react-icons/io";
+import { SiGoogleforms } from "react-icons/si";
+import { LuListTodo } from "react-icons/lu";
 
 function Sidebar() {
   const dispatch = useDispatch();
@@ -106,6 +111,41 @@ function Sidebar() {
         </div>
 
         <div>
+          <div className="px-6 mt-auto pb-4 border-deep-purple-700 pt-4">
+            <h3 className="text-sm font-semibold text-text-muted 0 mb-2 uppercase text-center">
+              Other Projects
+            </h3>
+            <div className="flex justify-around items-center space-x-2">
+              <a
+                href="https://waynemsform.netlify.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text-dark hover:text-accent-pink-primary transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                title="Project One"
+              >
+                <SiGoogleforms size={24} />
+              </a>
+              <a
+                href="https://calculator-test-wayne.netlify.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text-dark hover:text-accent-pink-primary transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                title="Project Two"
+              >
+                <FaCalculator size={24} />
+              </a>
+              <a
+                href="https://klayne-todo-app-react.netlify.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text-dark hover:text-accent-pink-hover transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                title="Project Three"
+              >
+                <LuListTodo size={24} />
+              </a>
+            </div>
+          </div>
+
           <NavLink
             to="/settings"
             className={({ isActive }) =>

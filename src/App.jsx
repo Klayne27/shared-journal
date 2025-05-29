@@ -10,8 +10,8 @@ import HomeJournal from "./pages/HomeJournal";
 import Settings from "./pages/Settings";
 import LoginPage from "./pages/LoginPage";
 import Bookmarks from "./pages/Bookmarks";
+import MeetupPlansPage from "./pages/MeetupPlansPage"
 import ProtectedRoute from "./components/common/ProtectedRoute"
-import MeetupPlansPage from "./MeetupPlansPage";
 
 function App() {
   const dispatch = useDispatch();

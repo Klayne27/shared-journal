@@ -81,20 +81,20 @@ const authSlice = createSlice({
       })
       .addCase(getSession.pending, (state) => {
         state.loading = true;
-        state.sessionLoaded = false; // Mark session as loaded
+        state.sessionLoaded = false;
       })
       .addCase(getSession.fulfilled, (state, action) => {
         state.user = action.payload;
         state.isAuthenticated = !!action.payload;
         state.loading = false;
         state.didInitialAuthCheck = true;
-        state.sessionLoaded = true; // Mark session as loaded
+        state.sessionLoaded = true;
       })
       .addCase(getSession.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
         state.didInitialAuthCheck = true;
-        state.sessionLoaded = true; // Mark session as loaded
+        state.sessionLoaded = true;
       });
   },
 });
@@ -166,18 +166,16 @@ export const getSession = createAsyncThunk(
       } = await supabase.auth.getSession();
 
       if (sessionError) throw sessionError;
-      if (!session) return null; // No active session
+      if (!session) return null;
 
-      // Fetch profile data, making sure 'avatar_url' is included
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("id, username, avatar_url") // <-- ENSURE avatar_url IS SELECTED HERE
+        .select("id, username, avatar_url")
         .eq("id", session.user.id)
         .single();
 
       if (profileError) throw profileError;
 
-      // Combine user and profile data
       return {
         ...session.user,
         profile: profile,

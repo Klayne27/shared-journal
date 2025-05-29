@@ -1,8 +1,6 @@
 import { IoChatbubbleSharp } from "react-icons/io5";
-import { useSelector } from "react-redux";
 
 function PanelEntryDetails({ entry }) {
-  const { user } = useSelector((state) => state.auth);
   const createdAtDate = new Date(entry.created_at);
   const formattedDate = createdAtDate.toLocaleString(undefined, {
     hour: "2-digit",
@@ -12,9 +10,6 @@ function PanelEntryDetails({ entry }) {
     day: "numeric",
   });
 
-  console.log(user);
-
-  // Check if image_url exists and is not an empty string
   const hasImage = entry.image_url && entry.image_url !== "";
 
   return (
@@ -52,18 +47,13 @@ function PanelEntryDetails({ entry }) {
         </div>
       </div>
 
-      {/* Conditionally render image if available, before content */}
       {hasImage && (
         <div className="mb-6 rounded-md p-1">
-          {" "}
-          {/* Added border and padding for visual separation */}
           <div className="max-w-lg mx-auto max-h-64 overflow-hidden  flex items-center justify-center">
-            {" "}
-            {/* Set max-height for the container */}
             <img
               src={entry.image_url}
               alt={entry.title || "Journal Entry Image"}
-              className="max-w-lg max-h-64 object-contain rounded-xl" // Use object-contain to show the entire image
+              className="max-w-lg max-h-64 object-contain rounded-xl"
             />
           </div>
         </div>

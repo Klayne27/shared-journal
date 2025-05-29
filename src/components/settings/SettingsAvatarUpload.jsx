@@ -3,9 +3,9 @@ import { useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
 import { useSelector, useDispatch } from "react-redux";
 
-import { useUpdateProfileAvatarMutation } from "./api/journalApi";
-import { supabase } from "./api/supabase";
-import { setUser } from "./slices/authSlice";
+import { useUpdateProfileAvatarMutation } from "../../api/journalApi";
+import { supabase } from "../../api/supabase";
+import { setUser } from "../../slices/authSlice";
 
 
 const SettingsAvatarUpload = () => {

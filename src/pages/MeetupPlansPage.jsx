@@ -3,12 +3,16 @@ import { useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { FaPlus } from "react-icons/fa";
 
-import MeetupPlanCard from "./MeetupPlanCard";
-import MeetupPlanFormModal from "./MeetupPlanFormModal";
-import { useDeleteMeetupPlanMutation, useGetMeetupPlansQuery } from "./api/journalApi";
+import { useDeleteMeetupPlanMutation, useGetMeetupPlansQuery } from "../api/journalApi"
+import MeetupPlanCard from "../components/meetupPlanner/MeetupPlanCard";
+import MeetupPlanFormModal from "../components/meetupPlanner/MeetupPlanFormModal"
 
 function MeetupPlansPage() {
+  const [selectedPlanForEdit, setSelectedPlanForEdit] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  
   const { user } = useSelector((state) => state.auth);
+
   const {
     data: meetupPlans,
     isLoading: isLoadingPlans,
@@ -18,8 +22,6 @@ function MeetupPlansPage() {
 
   const [deleteMeetupPlan, { isLoading: isDeletingPlan }] = useDeleteMeetupPlanMutation();
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPlanForEdit, setSelectedPlanForEdit] = useState(null);
   const handleOpenCreateModal = () => {
     setSelectedPlanForEdit(null);
     setIsModalOpen(true);

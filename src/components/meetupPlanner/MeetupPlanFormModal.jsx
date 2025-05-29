@@ -7,18 +7,10 @@ import {
   useAddMeetupPlanMutation,
   useUpdateMeetupPlanMutation,
   useUploadMeetupImageMutation,
-} from "./api/journalApi";
+} from "../../api/journalApi";
 import { v4 as uuidv4 } from "uuid";
 
 function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
-  const { user } = useSelector((state) => state.auth);
-  const fileInputRef = useRef(null);
-
-  const [addMeetupPlan, { isLoading: isAdding }] = useAddMeetupPlanMutation();
-  const [updateMeetupPlan, { isLoading: isUpdating }] = useUpdateMeetupPlanMutation();
-  const [uploadMeetupImage, { isLoading: isUploadingImage }] =
-    useUploadMeetupImageMutation();
-
   const [localPlan, setLocalPlan] = useState({
     title: "",
     where_we_go: "",
@@ -32,6 +24,16 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
   });
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+
+  const { user } = useSelector((state) => state.auth);
+
+  const fileInputRef = useRef(null);
+
+  const [addMeetupPlan, { isLoading: isAdding }] = useAddMeetupPlanMutation();
+  const [updateMeetupPlan, { isLoading: isUpdating }] = useUpdateMeetupPlanMutation();
+  const [uploadMeetupImage, { isLoading: isUploadingImage }] =
+    useUploadMeetupImageMutation();
+
 
   const isEditMode = !!initialPlanData?.id;
   const isLoading = isAdding || isUpdating || isUploadingImage;
@@ -168,9 +170,6 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
     }
   };
 
-
-  if (!isOpen) return null;
-
   const sections = [
     { key: "where_we_go", label: "Where We'll Go" },
     { key: "what_we_do", label: "What We'll Do" },
@@ -179,6 +178,8 @@ function MeetupPlanFormModal({ isOpen, onClose, initialPlanData }) {
     { key: "mood_vibe", label: "Mood/Vibe" },
     { key: "notes", label: "Additional Notes" },
   ];
+
+  if (!isOpen) return null;
 
   return (
     <div
