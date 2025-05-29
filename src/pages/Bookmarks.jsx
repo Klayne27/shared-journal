@@ -78,7 +78,7 @@ function Bookmarks() {
   if (bookmarkedEntries.length === 0) {
     return (
       <div className="bookmarks-dashboard p-4 flex justify-center items-center h-full">
-        <p className="text-text-muted text-lg">You haven't bookmarked any entries yet.</p>
+        <p className="text-text-muted text-lg">You haven't bookmarked any entries yet. (Only you can see your bookmarks!)</p>
       </div>
     );
   }
