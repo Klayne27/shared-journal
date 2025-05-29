@@ -242,7 +242,9 @@ export const journalApi = createApi({
 
         const { data, error } = await supabase
           .from("bookmarks")
-          .select(`entry_id(id,created_at,title,content,user_id,profiles(username, avatar_url))`)
+          .select(
+            `entry_id(id,created_at,title,image_url,content,user_id,profiles(username, avatar_url))`
+          )
           .eq("user_id", userId);
         if (error) return { error };
 
