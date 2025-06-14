@@ -312,7 +312,6 @@ export const journalApi = createApi({
             ]
           : [{ type: "MeetupPlan", id: "LIST" }],
     }),
-
     getMeetupPlanById: builder.query({
       queryFn: async (planId) => {
         try {
@@ -334,7 +333,6 @@ export const journalApi = createApi({
       },
       providesTags: (result, error, planId) => [{ type: "MeetupPlan", id: planId }],
     }),
-
     addMeetupPlan: builder.mutation({
       queryFn: async ({ planData, userId, authorName }) => {
         try {
@@ -364,7 +362,6 @@ export const journalApi = createApi({
       },
       invalidatesTags: [{ type: "MeetupPlan", id: "LIST" }],
     }),
-
     updateMeetupPlan: builder.mutation({
       queryFn: async ({ planId, planData }) => {
         try {
@@ -392,7 +389,6 @@ export const journalApi = createApi({
         { type: "MeetupPlan", id: "LIST" },
       ],
     }),
-
     deleteMeetupPlan: builder.mutation({
       queryFn: async (planId) => {
         try {
@@ -415,7 +411,6 @@ export const journalApi = createApi({
         { type: "MeetupPlan", id: "LIST" },
       ],
     }),
-
     uploadMeetupImage: builder.mutation({
       async queryFn(payload) {
         try {

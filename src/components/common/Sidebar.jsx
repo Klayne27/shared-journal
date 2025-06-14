@@ -1,15 +1,13 @@
 import { useDispatch } from "react-redux";
 import { journalApi } from "../../api/journalApi";
 import { NavLink } from "react-router-dom";
-import {
-  FaBookOpen,
-  FaCalculator,
-  FaCalendarAlt,
-} from "react-icons/fa";
-import { FaBookBookmark } from "react-icons/fa6";
+import { FaBookOpen, FaCalculator, FaCalendarAlt } from "react-icons/fa";
+import { FaBookBookmark, FaNoteSticky } from "react-icons/fa6";
 import { IoMdSettings } from "react-icons/io";
 import { SiGoogleforms } from "react-icons/si";
 import { LuListTodo } from "react-icons/lu";
+import { IoChatbubbles } from "react-icons/io5";
+import { TiSocialTwitter } from "react-icons/ti";
 
 function Sidebar() {
   const dispatch = useDispatch();
@@ -115,12 +113,12 @@ function Sidebar() {
             <h3 className="text-sm font-semibold text-text-muted 0 mb-2 uppercase text-center">
               Other Projects
             </h3>
-            <div className="flex justify-around items-center space-x-2">
+            <div className="grid grid-cols-3 justify-center items-center gap-3">
               <a
                 href="https://waynemsform.netlify.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-text-dark hover:text-accent-pink-primary transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                className="text-text-dark transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
                 title="Project One"
               >
                 <SiGoogleforms size={24} />
@@ -129,7 +127,7 @@ function Sidebar() {
                 href="https://calculator-test-wayne.netlify.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-text-dark hover:text-accent-pink-primary transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                className="text-text-dark  transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
                 title="Project Two"
               >
                 <FaCalculator size={24} />
@@ -138,10 +136,37 @@ function Sidebar() {
                 href="https://klayne-todo-app-react.netlify.app"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-text-dark hover:text-accent-pink-hover transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                className="text-text-dark  transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
                 title="Project Three"
               >
                 <LuListTodo size={24} />
+              </a>
+              <a
+                href="https://twitter-clone-ts5f.onrender.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text-dark flex transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                title="Project Two"
+              >
+                <TiSocialTwitter size={24} />
+              </a>
+              <a
+                href="https://our-chatapp.onrender.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text-dark  transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                title="Project Three"
+              >
+                <IoChatbubbles size={24} />
+              </a>
+              <a
+                href="https://mern-todo-2-4tdt.onrender.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-text-dark  transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
+                title="Project Three"
+              >
+                <FaNoteSticky size={24} />
               </a>
             </div>
           </div>
