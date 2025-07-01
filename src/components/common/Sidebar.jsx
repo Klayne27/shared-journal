@@ -142,7 +142,7 @@ function Sidebar() {
                 <LuListTodo size={24} />
               </a>
               <a
-                href="https://twitter-clone-ts5f.onrender.com/"
+                href="https://x-ayne.onrender.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-text-dark flex transition duration-200 p-2 rounded-xl hover:bg-deep-purple-800 hover:scale-120 active:scale-90 hover:bg-[#a2d2ff] hover:text-white hover:border-[#a2d2ff]"
